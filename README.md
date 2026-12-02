@@ -18,6 +18,7 @@ FPGA / VHDL 課程的作業與專案。
 | [Breathing_LED](project/Breathing_LED) | HW2 呼吸燈（PWM），可用開關調呼吸頻率與明暗解析度 |
 | [VGA_Screen](project/VGA_Screen) | HW3 VGA 掃描：色塊、灰階、2D/3D 圖形、圖片 ROM、彈跳 CD、空氣曲棍球，另有 HDMI（ADV7511）版本 |
 | [LED_PingPong](project/LED_PingPong) | 用板上 8 顆 LED 做的雙人來回擊球小遊戲 |
+| [LED_PingPong_Link](project/LED_PingPong_Link) | LED_PingPong 的雙板版：EGO-XZ7 和 ZedBoard 用一條訊號線 + GND 連成 16 格球道，兩塊燒同一個 bitstream |
 | [Pin_Finder](project/Pin_Finder) | 實測排針腳位對應 PL package pin 的工具 bitstream（板子沒有公開電路圖） |
 
 每個專案資料夾內都有 Vivado 專案檔（`.xpr`）、VHDL 原始碼、約束檔（`.xdc`）與 testbench；Vivado 產生的 build 目錄不放進庫裡，開專案後重新 synth / impl 即可。
