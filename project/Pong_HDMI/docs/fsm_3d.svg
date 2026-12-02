@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" font-family="'Microsoft JhengHei','Noto Sans TC',sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+  </defs>
+  <text x="20" y="32" font-size="18" font-weight="bold" fill="#1f2937">pong3d_ctrl 遊戲流程：gph（gphase_type）+ paused_r，每幀在 ph6 更新</text>
+
+  <!-- 進入點 -->
+  <circle cx="155" cy="82" r="6" fill="#111827"/>
+  <line x1="155" y1="88" x2="155" y2="130" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="163" y="114" font-size="12" font-family="Consolas,monospace" fill="#4b5563">RST</text>
+
+  <!-- GP_PLAY 外框 -->
+  <rect x="470" y="60" width="470" height="190" rx="8" fill="none" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="486" y="84" font-weight="bold" fill="#1f2937">GP_PLAY（"01"）</text>
+
+  <!-- 狀態 -->
+  <rect x="40" y="130" width="230" height="60" rx="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="155" y="156" text-anchor="middle" font-size="16" font-weight="bold" fill="#111827">GP_SERVE 等待發球</text>
+  <text x="155" y="176" text-anchor="middle" font-size="12" fill="#4b5563">球黏在發球方（server_p）拍前</text>
+
+  <rect x="490" y="130" width="170" height="60" rx="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="575" y="156" text-anchor="middle" font-size="16" font-weight="bold" fill="#111827">對打</text>
+  <text x="575" y="176" text-anchor="middle" font-size="12" fill="#4b5563">go = 1，球在飛</text>
+
+  <rect x="750" y="130" width="170" height="60" rx="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="835" y="156" text-anchor="middle" font-size="16" font-weight="bold" fill="#111827">暫停</text>
+  <text x="835" y="176" text-anchor="middle" font-size="12" fill="#4b5563">paused_r = 1，球閃爍</text>
+
+  <rect x="480" y="370" width="230" height="60" rx="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="595" y="396" text-anchor="middle" font-size="16" font-weight="bold" fill="#111827">GP_POINT 得分停頓</text>
+  <text x="595" y="416" text-anchor="middle" font-size="12" fill="#4b5563">停 60 幀，外圈閃綠 / 紅</text>
+
+  <rect x="40" y="370" width="230" height="60" rx="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="155" y="396" text-anchor="middle" font-size="16" font-weight="bold" fill="#111827">GP_OVER 比賽結束</text>
+  <text x="155" y="416" text-anchor="middle" font-size="12" fill="#4b5563">ball_on = 0，球不畫</text>
+
+  <!-- SERVE → 對打 -->
+  <line x1="269" y1="150" x2="490" y2="150" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="370" y="118" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">server_p and press_c</text>
+  <text x="370" y="134" text-anchor="middle" font-size="12" fill="#4b5563">or（電腦發球 and wcnt ≥ 50）</text>
+  <text x="370" y="168" text-anchor="middle" font-size="12" fill="#4b5563">/ 依 land_x, land_z 發射</text>
+
+  <!-- 對打 ⇄ 暫停 -->
+  <line x1="659" y1="150" x2="751" y2="150" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="705" y="106" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">press_c and</text>
+  <text x="705" y="122" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">wcnt ≥ 15</text>
+  <text x="705" y="138" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">/ paused_r ← 1</text>
+  <line x1="751" y1="170" x2="659" y2="170" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="705" y="188" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">press_c and</text>
+  <text x="705" y="204" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">wcnt ≥ 15</text>
+  <text x="705" y="220" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">/ paused_r ← 0</text>
+
+  <!-- 對打 → POINT -->
+  <line x1="575" y1="190" x2="575" y2="370" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="583" y="284" font-size="12" font-family="Consolas,monospace" fill="#4b5563">go and pt_end</text>
+  <text x="583" y="300" font-size="12" fill="#4b5563">/ pt_p 那邊比分 + 1</text>
+  <text x="583" y="316" font-size="12" font-family="Consolas,monospace" fill="#4b5563">  server_p ← pt_p（= p_scored）</text>
+
+  <!-- POINT → SERVE -->
+  <polyline points="482,388 300,388 300,182 262,182" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="308" y="262" font-size="12" font-family="Consolas,monospace" fill="#4b5563">wcnt ≥ 60 and</text>
+  <text x="308" y="278" font-size="12" fill="#4b5563">兩邊比分都 &lt; 7</text>
+  <text x="308" y="294" font-size="12" fill="#4b5563">/ 球移到發球方拍前</text>
+
+  <!-- POINT → OVER -->
+  <line x1="485" y1="418" x2="265" y2="418" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="380" y="408" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">wcnt ≥ 60 and score = 7</text>
+  <text x="375" y="436" text-anchor="middle" font-size="12" fill="#4b5563">/ ball_on ← 0</text>
+
+  <!-- OVER → SERVE -->
+  <line x1="155" y1="370" x2="155" y2="190" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="163" y="262" font-size="12" font-family="Consolas,monospace" fill="#4b5563">press_c</text>
+  <text x="163" y="278" font-size="12" fill="#4b5563">/ 比分歸 0</text>
+  <text x="163" y="294" font-size="12" fill="#4b5563">（上局贏家先發）</text>
+
+  <!-- 附註 -->
+  <text x="40" y="480" font-size="12" fill="#4b5563">• 和 2D 同一套 gph / wcnt 機制：轉移只在每幀的 ph6（s6）寫進 gph，gph 一變 wcnt 就歸 0（以幀為單位，60 幀 ≈ 1 秒）。</text>
+  <text x="40" y="500" font-size="12" fill="#4b5563">• RST：gph ← GP_SERVE、server_p ← 1（玩家先發）、比分 ← 0、paused_r ← 0。enable = mode3d，切到 2D 時整個凍結。</text>
+  <text x="40" y="520" font-size="12" fill="#4b5563">• 只有一個玩家，所以 BTNC（press_c = 剛按下）同時是發球、暫停、開新局鍵；2D 的發球鍵則是各自的「上」。</text>
+  <text x="40" y="540" font-size="12" fill="#4b5563">• PAUSE_GUARD = 15：進 GP_PLAY 後 15 幀（0.25 秒）內 BTNC 不算暫停，免得想發球時剛好碰上電腦發球而一開球就停住。</text>
+  <text x="40" y="560" font-size="12" fill="#4b5563">• pt_end：ph4 的 dead4 或 ph5 的 dead5 拉起；ph5 把 bz 夾在 0 .. Z_FAR，死球停在擊球面上（2D 漏接則繼續飛）。</text>
+  <text x="40" y="580" font-size="12" fill="#4b5563">• LED 和 2D 相同：LD3 = paused_r，LD4 = GP_SERVE，LD5 = GP_OVER；p_scored 給 pong3d_draw 決定外圈閃綠或紅。</text>
+</svg>

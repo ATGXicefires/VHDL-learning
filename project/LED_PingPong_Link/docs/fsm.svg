@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" font-family="'Microsoft JhengHei','Noto Sans TC',sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker>
+  </defs>
+  <text x="20" y="32" font-size="18" font-weight="bold" fill="#1f2937">pingpong16 狀態機（只在主機上前進）</text>
+  <rect x="130" y="170" width="210" height="56" rx="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="235.0" y="194" font-size="15" font-weight="bold" text-anchor="middle" fill="#1f2937">SERVE</text>
+  <text x="235.0" y="214" font-size="12" text-anchor="middle" fill="#1f2937">球停在發球方 LD0，2 Hz 閃</text>
+  <rect x="620" y="170" width="210" height="56" rx="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="725.0" y="194" font-size="15" font-weight="bold" text-anchor="middle" fill="#1f2937">PLAY</text>
+  <text x="725.0" y="214" font-size="12" text-anchor="middle" fill="#1f2937">球每 step_max 個 CLK 走一格</text>
+  <rect x="620" y="420" width="210" height="56" rx="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="725.0" y="444" font-size="15" font-weight="bold" text-anchor="middle" fill="#1f2937">SCORE</text>
+  <text x="725.0" y="464" font-size="12" text-anchor="middle" fill="#1f2937">兩塊板子顯示比分 1 s</text>
+  <rect x="130" y="420" width="210" height="56" rx="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="235.0" y="444" font-size="15" font-weight="bold" text-anchor="middle" fill="#1f2937">OVER</text>
+  <text x="235.0" y="464" font-size="12" text-anchor="middle" fill="#1f2937">贏家那半邊分數條 4 Hz 閃</text>
+  <!-- reset 進入點 -->
+  <circle cx="56" cy="198" r="6" fill="#111827"/>
+  <polyline points="62,198 130,198" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="96" y="189" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2937">RST</text>
+  <!-- SERVE -> PLAY -->
+  <polyline points="340,190 620,190" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="480" y="162" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">press_srv = 1</text>
+  <text x="480" y="182" font-size="12" text-anchor="middle" fill="#4b5563">（發球方按 BTND）</text>
+  <text x="480" y="210" font-size="12" text-anchor="middle" fill="#4b5563">/ ball 從發球方 LD0 出發</text>
+  <text x="480" y="226" font-size="12" text-anchor="middle" fill="#4b5563">dir 朝對手、step_max = 初速</text>
+  <!-- PLAY 自迴圈：擊中 -->
+  <path d="M690,170 C680,100 770,100 760,170" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="725" y="70" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">hit = 1（球在自己 LD0 時按下）</text>
+  <text x="725" y="88" font-size="12" text-anchor="middle" fill="#4b5563">/ dir 反向、step_max 減 1/16（最快 CLK/12）</text>
+  <text x="725" y="104" font-size="12" text-anchor="middle" fill="#4b5563">step_cnt 歸 0；平常每個 step_tick 球走一格</text>
+  <!-- PLAY -> SCORE -->
+  <polyline points="725,226 725,420" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="737" y="290" font-size="12" fill="#4b5563" font-family="Consolas,monospace">point_s or point_m</text>
+  <text x="737" y="308" font-size="12" fill="#4b5563">（early：球還沒到就按</text>
+  <text x="737" y="324" font-size="12" fill="#4b5563">  miss：到了沒按、下一格時間到）</text>
+  <text x="737" y="346" font-size="12" fill="#4b5563">/ server ← 得分方</text>
+  <text x="737" y="362" font-size="12" fill="#4b5563">  得分方分數條長 1 格</text>
+  <!-- SCORE -> SERVE -->
+  <polyline points="640,426 320,220" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="372" y="284" width="216" height="44" fill="#ffffff"/>
+  <text x="480" y="299" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">show_done and game_end = 0</text>
+  <text x="480" y="318" font-size="12" text-anchor="middle" fill="#4b5563">/ 比分顯示完，得分方發下一球</text>
+  <!-- SCORE -> OVER -->
+  <polyline points="620,448 340,448" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="480" y="440" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">show_done and game_end = 1</text>
+  <text x="480" y="466" font-size="12" text-anchor="middle" fill="#4b5563">/ 有人先到 4 分（分數條長到另一端）</text>
+  <!-- OVER -> SERVE -->
+  <polyline points="235,420 235,226" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="223" y="290" font-size="12" text-anchor="end" fill="#4b5563" font-family="Consolas,monospace">new_game = 1</text>
+  <text x="223" y="308" font-size="12" text-anchor="end" fill="#4b5563">（OVER 且 press_srv）</text>
+  <text x="223" y="330" font-size="12" text-anchor="end" fill="#4b5563">/ bar_s、bar_m 清 0</text>
+  <text x="223" y="346" font-size="12" text-anchor="end" fill="#4b5563">server 不變 → 贏家先發</text>
+  <!-- 凍結與從機 -->
+  <rect x="20" y="506" width="920" height="116" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="36" y="532" font-size="13" fill="#1f2937">• run = 0（斷線）：press_m / press_s 被擋成 0，step_cnt 與 show_cnt 停住，任何狀態都原地凍結；接回後從原處繼續。</text>
+  <text x="36" y="556" font-size="13" fill="#1f2937">• 從機板上也有 pingpong16，但 run = link_ok and master = 0，按鍵永遠不算，所以一直停在 SERVE，LED 也不用它的。</text>
+  <text x="36" y="580" font-size="13" fill="#1f2937">• 發球和開新局都看 press_srv（server = 1 → 從機 BTND）：得分方發下一球，所以結束時 server 正好就是贏家。</text>
+  <text x="36" y="604" font-size="13" fill="#1f2937">• SERVE 時 ball、dir 依 server 每拍重設；離開 PLAY 時 step_max 回初速 CLK/8，下一球從頭加速。</text>
+</svg>

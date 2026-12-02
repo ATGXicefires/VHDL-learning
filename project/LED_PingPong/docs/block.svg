@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" font-family="'Microsoft JhengHei','Noto Sans TC',sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+  </defs>
+  <text x="20" y="32" font-size="18" font-weight="bold" fill="#1f2937">led_pingpong 方塊圖：按鍵整形 → 擊球判定 → 球 / 計分 → LED</text>
+
+  <!-- 頂層模組 -->
+  <rect x="125" y="60" width="720" height="520" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="139" y="84" font-weight="bold" fill="#111827">led_pingpong</text>
+  <text x="250" y="84" font-size="12" font-family="Consolas,monospace" fill="#4b5563">generic CLK_FREQ = 100_000_000</text>
+
+  <!-- 外部硬體 -->
+  <rect x="20" y="100" width="85" height="36" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="62" y="123" text-anchor="middle" font-weight="bold" fill="#111827">BTNU 上方</text>
+  <rect x="20" y="144" width="85" height="36" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="62" y="167" text-anchor="middle" font-weight="bold" fill="#111827">BTND 下方</text>
+  <rect x="20" y="520" width="85" height="40" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="62" y="545" text-anchor="middle" font-weight="bold" fill="#111827">SW7</text>
+  <rect x="865" y="418" width="75" height="44" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="902" y="436" text-anchor="middle" font-weight="bold" fill="#111827">LD7..0</text>
+  <text x="902" y="453" text-anchor="middle" font-size="12" fill="#4b5563">直排 LED</text>
+
+  <!-- 第 1 列 -->
+  <rect x="165" y="100" width="135" height="80" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="232" y="126" text-anchor="middle" font-weight="bold" fill="#111827">2 級 FF 同步</text>
+  <text x="232" y="146" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">sync_meta</text>
+  <text x="232" y="164" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">sync_reg</text>
+
+  <rect x="390" y="100" width="140" height="80" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="460" y="126" text-anchor="middle" font-weight="bold" fill="#111827">取樣 + 邊緣偵測</text>
+  <text x="460" y="146" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">samp_div（10 ms）</text>
+  <text x="460" y="164" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">btn_prev → btn_q</text>
+
+  <rect x="640" y="100" width="140" height="80" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="710" y="126" text-anchor="middle" font-weight="bold" fill="#111827">球速節拍</text>
+  <text x="710" y="146" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">step_div・speed_ctr</text>
+  <text x="710" y="164" text-anchor="middle" font-size="12" fill="#4b5563">擊中一次快 1/8</text>
+
+  <!-- 第 2 列 -->
+  <rect x="165" y="250" width="135" height="80" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="232" y="276" text-anchor="middle" font-weight="bold" fill="#111827">fsm</text>
+  <text x="232" y="296" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">state</text>
+  <text x="232" y="314" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">show_ctr（1 s）</text>
+
+  <rect x="390" y="250" width="140" height="80" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="460" y="276" text-anchor="middle" font-weight="bold" fill="#111827">擊球判定（組合）</text>
+  <text x="460" y="296" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">hit・early・miss</text>
+  <text x="460" y="314" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">→ point_u / point_d</text>
+
+  <rect x="640" y="250" width="140" height="80" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="710" y="276" text-anchor="middle" font-weight="bold" fill="#111827">球位置</text>
+  <text x="710" y="296" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">ball[7:0] one-hot</text>
+  <text x="710" y="314" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">dir_ctr・server_ctr</text>
+
+  <!-- 第 3 列 -->
+  <rect x="390" y="400" width="140" height="80" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="460" y="426" text-anchor="middle" font-weight="bold" fill="#111827">計分條</text>
+  <text x="460" y="446" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">bar_u_ctr・bar_d_ctr</text>
+  <text x="460" y="464" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">bar_u / bar_d[3:0]</text>
+
+  <rect x="640" y="400" width="140" height="80" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="710" y="426" text-anchor="middle" font-weight="bold" fill="#111827">LED 輸出</text>
+  <text x="710" y="446" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">led_out → led_r</text>
+  <text x="710" y="464" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">blink_div・mask_u/d</text>
+
+  <!-- 按鍵 → 同步 → 取樣 -->
+  <line x1="105" y1="118" x2="165" y2="118" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="145" y="112" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">btn_u</text>
+  <line x1="105" y1="162" x2="165" y2="162" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="145" y="156" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">btn_d</text>
+
+  <line x1="300" y1="140" x2="390" y2="140" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="345" y="132" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">btn_sync[1:0]</text>
+
+  <!-- 取樣 → 判定 / fsm -->
+  <line x1="450" y1="180" x2="450" y2="250" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="444" y="238" text-anchor="end" font-size="12" font-family="Consolas,monospace" fill="#4b5563">press_u</text>
+  <line x1="480" y1="180" x2="480" y2="250" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="486" y="238" font-size="12" font-family="Consolas,monospace" fill="#4b5563">press_d</text>
+  <polyline points="405,180 405,215 232,215 232,250" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="318" y="209" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">press_srv</text>
+
+  <!-- 球速節拍 ↔ 判定 / 球位置 -->
+  <polyline points="640,140 575,140 575,262 530,262" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="607" y="134" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">step_tick</text>
+  <line x1="710" y1="180" x2="710" y2="250" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="716" y="220" font-size="12" font-family="Consolas,monospace" fill="#4b5563">step_tick</text>
+
+  <line x1="530" y1="282" x2="640" y2="282" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <polyline points="605,282 605,165 640,165" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <circle cx="605" cy="282" r="3" fill="#374151"/>
+  <text x="611" y="230" font-size="12" font-family="Consolas,monospace" fill="#4b5563">hit</text>
+  <text x="585" y="298" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">hit, miss</text>
+
+  <line x1="640" y1="315" x2="530" y2="315" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="585" y="331" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">ball, dir</text>
+
+  <!-- 判定 → fsm / 計分 -->
+  <line x1="390" y1="290" x2="300" y2="290" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="345" y="284" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">point_u/d</text>
+  <line x1="460" y1="330" x2="460" y2="400" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="466" y="370" font-size="12" font-family="Consolas,monospace" fill="#4b5563">point_u/d</text>
+
+  <!-- fsm ↔ 計分 -->
+  <polyline points="280,330 280,350 430,350 430,400" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="355" y="344" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">new_game</text>
+  <polyline points="405,400 405,365 255,365 255,330" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="330" y="381" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">game_end</text>
+
+  <!-- → LED 輸出 -->
+  <line x1="710" y1="330" x2="710" y2="400" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="716" y="370" font-size="12" font-family="Consolas,monospace" fill="#4b5563">ball[7:0]</text>
+  <line x1="530" y1="440" x2="640" y2="440" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="585" y="432" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">bar_u, bar_d</text>
+  <polyline points="200,330 200,505 710,505 710,480" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="560" y="499" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">state</text>
+  <line x1="780" y1="440" x2="865" y2="440" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="812" y="432" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">led[7:0]</text>
+
+  <!-- 重置 -->
+  <line x1="105" y1="540" x2="165" y2="540" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="145" y="532" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">RST</text>
+  <text x="172" y="536" font-size="12" fill="#4b5563">RST = '0' 非同步清除所有暫存器：state = SERVE、球在 LD0、下方先發</text>
+  <text x="172" y="554" font-size="12" fill="#4b5563">state 其實也送到判定、球速、球位置；為了圖面清楚只畫出到 LED 輸出這一條</text>
+</svg>

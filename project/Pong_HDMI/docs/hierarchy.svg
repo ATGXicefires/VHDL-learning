@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 610" font-family="'Microsoft JhengHei','Noto Sans TC',sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+  </defs>
+  <text x="20" y="32" font-size="18" font-weight="bold" fill="#1f2937">pong_top 階層：時脈、遊戲核心、HDMI 輸出</text>
+
+  <!-- 頂層 -->
+  <rect x="170" y="60" width="655" height="530" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="186" y="84" font-weight="bold" fill="#1f2937">pong_top</text>
+
+  <!-- 外部硬體：左 -->
+  <rect x="20" y="100" width="130" height="50" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="85" y="121" text-anchor="middle" font-weight="bold" fill="#1f2937">100 MHz 振盪器</text>
+  <text x="85" y="139" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">CLK（Y9）</text>
+
+  <rect x="20" y="175" width="130" height="110" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="85" y="197" text-anchor="middle" font-weight="bold" fill="#1f2937">開關</text>
+  <text x="85" y="217" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">SW7 → RST</text>
+  <text x="85" y="235" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">SW0 → sw_3d</text>
+  <text x="85" y="253" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">SW1 → sw_2p</text>
+  <text x="85" y="271" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">SW2 → sw_hard</text>
+
+  <rect x="20" y="305" width="130" height="70" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="85" y="333" text-anchor="middle" font-weight="bold" fill="#1f2937">按鈕</text>
+  <text x="85" y="355" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">BTNC U D L R</text>
+
+  <rect x="20" y="420" width="130" height="120" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="85" y="442" text-anchor="middle" font-weight="bold" fill="#1f2937">LED</text>
+  <text x="85" y="464" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">LD0 locked</text>
+  <text x="85" y="482" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">LD1–5 status</text>
+  <text x="85" y="500" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">LD6 cfg_ok</text>
+  <text x="85" y="518" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">LD7 hpd</text>
+
+  <!-- 外部硬體：右 -->
+  <rect x="840" y="190" width="100" height="280" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="890" y="320" text-anchor="middle" font-weight="bold" fill="#1f2937">ADV7511</text>
+  <text x="890" y="340" text-anchor="middle" font-size="12" fill="#4b5563">（U12）</text>
+  <text x="890" y="358" text-anchor="middle" font-size="12" fill="#4b5563">HDMI 發送器</text>
+
+  <rect x="840" y="500" width="100" height="60" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="890" y="524" text-anchor="middle" font-weight="bold" fill="#1f2937">HDMI J12</text>
+  <text x="890" y="544" text-anchor="middle" font-size="12" fill="#4b5563">→ 螢幕</text>
+  <line x1="890" y1="470" x2="890" y2="500" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- 欄 A -->
+  <rect x="190" y="100" width="140" height="80" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="260" y="122" text-anchor="middle" font-weight="bold" fill="#1f2937">clk65</text>
+  <text x="260" y="141" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">MMCME2_BASE</text>
+  <text x="260" y="157" text-anchor="middle" font-size="12" fill="#4b5563">÷4 ×39 ÷15 = 65 MHz</text>
+  <text x="260" y="173" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">→ BUFG</text>
+
+  <rect x="190" y="200" width="140" height="44" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="260" y="218" text-anchor="middle" font-weight="bold" font-family="Consolas,monospace" fill="#1f2937">core_rst</text>
+  <text x="260" y="236" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">= RST and locked</text>
+
+  <rect x="190" y="300" width="140" height="80" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="260" y="323" text-anchor="middle" font-weight="bold" fill="#1f2937">按鈕 → ctrl</text>
+  <text x="260" y="343" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">ctrl(6..0)</text>
+  <text x="260" y="361" text-anchor="middle" font-size="12" fill="#4b5563">BTNR / L 兼 P2 上 / 下</text>
+
+  <!-- 欄 B -->
+  <rect x="390" y="200" width="140" height="180" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="460" y="226" text-anchor="middle" font-weight="bold" fill="#1f2937">pong_core</text>
+  <text x="460" y="252" text-anchor="middle" font-size="12" fill="#4b5563">輸入同步、掃描時序</text>
+  <text x="460" y="272" text-anchor="middle" font-size="12" fill="#4b5563">2D / 3D 遊戲邏輯</text>
+  <text x="460" y="292" text-anchor="middle" font-size="12" fill="#4b5563">2D / 3D 繪圖</text>
+  <text x="460" y="312" text-anchor="middle" font-size="12" fill="#4b5563">延遲對齊、依 SW0 選</text>
+
+  <!-- 欄 C -->
+  <rect x="590" y="200" width="130" height="64" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="655" y="226" text-anchor="middle" font-weight="bold" fill="#1f2937">hdmi_422</text>
+  <text x="655" y="246" text-anchor="middle" font-size="12" fill="#4b5563">轉 YCbCr 4:2:2</text>
+
+  <rect x="590" y="290" width="130" height="56" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="655" y="314" text-anchor="middle" font-weight="bold" fill="#1f2937">ODDR</text>
+  <text x="655" y="333" text-anchor="middle" font-size="12" fill="#4b5563">從 IOB 轉送時脈</text>
+
+  <rect x="590" y="380" width="130" height="90" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="655" y="403" text-anchor="middle" font-weight="bold" fill="#1f2937">adv7511_cfg</text>
+  <text x="655" y="423" text-anchor="middle" font-size="12" fill="#4b5563">I2C 設定 ADV7511</text>
+  <text x="655" y="441" text-anchor="middle" font-size="12" fill="#4b5563">定期讀 HPD</text>
+  <text x="655" y="459" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">RST = core_rst</text>
+
+  <!-- 連線：時脈與重置 -->
+  <line x1="150" y1="125" x2="190" y2="125" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="260" y1="180" x2="260" y2="200" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="266" y="194" font-size="12" font-family="Consolas,monospace" fill="#4b5563">locked</text>
+  <line x1="150" y1="215" x2="190" y2="215" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <polyline points="330,120 460,120 460,200" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="338" y="113" font-size="12" font-family="Consolas,monospace" fill="#4b5563">pix_clk 65 MHz</text>
+  <line x1="330" y1="222" x2="390" y2="222" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="346" y="216" font-size="12" font-family="Consolas,monospace" fill="#4b5563">RST</text>
+
+  <!-- 連線：開關與按鈕 -->
+  <line x1="150" y1="262" x2="390" y2="262" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="196" y="257" font-size="12" font-family="Consolas,monospace" fill="#4b5563">sw(2..0)</text>
+  <line x1="150" y1="340" x2="190" y2="340" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="330" y1="340" x2="390" y2="340" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="344" y="334" font-size="12" font-family="Consolas,monospace" fill="#4b5563">ctrl</text>
+
+  <!-- 連線：影像 -->
+  <line x1="530" y1="222" x2="590" y2="222" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="536" y="216" font-size="12" font-family="Consolas,monospace" fill="#4b5563">RGB444</text>
+  <text x="534" y="240" font-size="12" font-family="Consolas,monospace" fill="#4b5563">de hs vs</text>
+  <line x1="720" y1="222" x2="840" y2="222" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="728" y="214" font-size="12" font-family="Consolas,monospace" fill="#4b5563">hdmi_d(15..0)</text>
+  <text x="728" y="240" font-size="12" font-family="Consolas,monospace" fill="#4b5563">de / hs / vs</text>
+  <line x1="720" y1="318" x2="840" y2="318" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="728" y="310" font-size="12" font-family="Consolas,monospace" fill="#4b5563">hdmi_clk</text>
+  <line x1="720" y1="420" x2="840" y2="420" stroke="#374151" stroke-width="1.5" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="728" y="412" font-size="12" font-family="Consolas,monospace" fill="#4b5563">scl / sda</text>
+  <text x="728" y="438" font-size="12" fill="#4b5563">設定、讀 HPD</text>
+
+  <!-- 連線：LED -->
+  <polyline points="440,380 440,500 150,500" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="176" y="494" font-size="12" font-family="Consolas,monospace" fill="#4b5563">status(4..0)</text>
+  <polyline points="590,450 560,450 560,530 150,530" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="176" y="524" font-size="12" font-family="Consolas,monospace" fill="#4b5563">cfg_ok, hpd</text>
+
+  <!-- 附註 -->
+  <text x="190" y="560" font-size="12" fill="#4b5563">pix_clk 也接到 hdmi_422、ODDR、adv7511_cfg（全部同一個時脈域）；locked 也直接接到 LD0。</text>
+  <text x="190" y="578" font-size="12" fill="#4b5563">vid_en = 1（ADV7511 第一次回 ACK）之前，hdmi_d / clk / de / hs / vs 都是高阻抗。</text>
+</svg>

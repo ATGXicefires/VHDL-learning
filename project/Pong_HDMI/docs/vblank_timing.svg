@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" font-family="'Microsoft JhengHei','Noto Sans TC',sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+  </defs>
+  <text x="20" y="32" font-size="18" font-weight="bold" fill="#1f2937">遊戲邏輯只在垂直遮沒期間更新（1024x768 @ 60 Hz，一幀 806 列 ≈ 16.7 ms）</text>
+
+  <!-- 一幀的掃描列 -->
+  <text x="725" y="62" text-anchor="middle" font-size="12" fill="#4b5563">垂直遮沒 38 列 = 51 072 CLK ≈ 786 µs</text>
+  <text x="150" y="88" text-anchor="end" font-size="12" fill="#4b5563">掃描列</text>
+  <text x="150" y="104" text-anchor="end" font-size="12" fill="#4b5563">（不按比例）</text>
+  <rect x="160" y="72" width="400" height="36" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="360" y="95" text-anchor="middle" font-size="12" fill="#1f2937">可見區 768 列 ≈ 15.9 ms</text>
+  <rect x="560" y="72" width="50" height="36" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="585" y="95" text-anchor="middle" font-size="12" fill="#1f2937">前廊</text>
+  <rect x="610" y="72" width="80" height="36" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="650" y="95" text-anchor="middle" font-size="12" fill="#1f2937">同步 6 列</text>
+  <rect x="690" y="72" width="200" height="36" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="790" y="95" text-anchor="middle" font-size="12" fill="#1f2937">後廊 29 列</text>
+  <rect x="890" y="72" width="50" height="36" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="915" y="95" text-anchor="middle" font-size="12" fill="#1f2937">下一幀</text>
+
+  <text x="150" y="126" text-anchor="end" font-size="12" font-family="Consolas,monospace" fill="#4b5563">vcnt</text>
+  <text x="162" y="126" font-size="12" font-family="Consolas,monospace" fill="#4b5563">0</text>
+  <text x="560" y="126" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">768</text>
+  <text x="610" y="126" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">771</text>
+  <text x="690" y="126" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">777</text>
+  <text x="890" y="126" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">0</text>
+
+  <!-- 波形 -->
+  <text x="150" y="153" text-anchor="end" font-size="12" font-family="Consolas,monospace" fill="#4b5563">active</text>
+  <polyline points="160,140 560,140 560,158 890,158 890,140 940,140" fill="none" stroke="#374151" stroke-width="1.5"/>
+
+  <text x="150" y="189" text-anchor="end" font-size="12" font-family="Consolas,monospace" fill="#4b5563">vs（低有效）</text>
+  <polyline points="160,176 610,176 610,194 690,194 690,176 940,176" fill="none" stroke="#374151" stroke-width="1.5"/>
+
+  <text x="150" y="225" text-anchor="end" font-size="12" font-family="Consolas,monospace" fill="#4b5563">frame_tick</text>
+  <polyline points="160,230 560,230 560,212 564,212 564,230 940,230" fill="none" stroke="#374151" stroke-width="1.5"/>
+  <text x="572" y="222" font-size="12" fill="#4b5563">hcnt = 0、vcnt = 768 的那一拍</text>
+
+  <text x="150" y="261" text-anchor="end" font-size="12" fill="#4b5563">遊戲步進</text>
+  <polyline points="160,266 564,266" fill="none" stroke="#374151" stroke-width="1.5"/>
+  <rect x="564" y="248" width="10" height="18" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <polyline points="574,266 940,266" fill="none" stroke="#374151" stroke-width="1.5"/>
+  <text x="582" y="260" font-size="12" fill="#4b5563">ph = 1..7，7 個 CLK 就算完（下方放大）</text>
+
+  <text x="150" y="299" text-anchor="end" font-size="12" fill="#4b5563">遊戲狀態</text>
+  <polygon points="160,284 568,284 574,295 568,306 160,306" fill="#ffffff" stroke="#374151" stroke-width="1.5"/>
+  <text x="364" y="299" text-anchor="middle" font-size="12" fill="#1f2937">第 N 幀的球、拍、比分、gph（整段不變）</text>
+  <polygon points="574,295 580,284 940,284 940,306 580,306" fill="#ffffff" stroke="#374151" stroke-width="1.5"/>
+  <text x="760" y="299" text-anchor="middle" font-size="12" fill="#1f2937">第 N+1 幀的狀態</text>
+
+  <text x="150" y="339" text-anchor="end" font-size="12" fill="#4b5563">*_draw 讀狀態</text>
+  <rect x="160" y="324" width="400" height="22" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="360" y="339" text-anchor="middle" font-size="12" fill="#1f2937">畫第 N 幀：每個像素讀到的都是同一份狀態</text>
+  <line x1="560" y1="335" x2="890" y2="335" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <text x="725" y="330" text-anchor="middle" font-size="12" fill="#4b5563">遮沒：不畫，輸出黑</text>
+  <rect x="890" y="324" width="50" height="22" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="915" y="339" text-anchor="middle" font-size="12" fill="#1f2937">N+1</text>
+
+  <!-- 放大 -->
+  <line x1="562" y1="350" x2="170" y2="392" stroke="#6b7280" stroke-width="1" stroke-dasharray="4 3"/>
+  <line x1="574" y1="350" x2="930" y2="392" stroke="#6b7280" stroke-width="1" stroke-dasharray="4 3"/>
+  <rect x="150" y="392" width="790" height="198" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="166" y="412" font-weight="bold" fill="#1f2937">放大：frame_tick 之後的 9 個 CLK（65 MHz，每拍 15.4 ns）</text>
+
+  <text x="230" y="437" text-anchor="end" font-size="12" font-family="Consolas,monospace" fill="#4b5563">CLK</text>
+  <polyline points="240,440 240,424 277.5,424 277.5,440 315,440 315,424 352.5,424 352.5,440 390,440 390,424 427.5,424 427.5,440 465,440 465,424 502.5,424 502.5,440 540,440 540,424 577.5,424 577.5,440 615,440 615,424 652.5,424 652.5,440 690,440 690,424 727.5,424 727.5,440 765,440 765,424 802.5,424 802.5,440 840,440 840,424 877.5,424 877.5,440 915,440" fill="none" stroke="#374151" stroke-width="1.5"/>
+
+  <text x="230" y="465" text-anchor="end" font-size="12" font-family="Consolas,monospace" fill="#4b5563">game_tick</text>
+  <polyline points="240,452 315,452 315,468 915,468" fill="none" stroke="#374151" stroke-width="1.5"/>
+
+  <text x="230" y="494" text-anchor="end" font-size="12" font-family="Consolas,monospace" fill="#4b5563">ph</text>
+  <polygon points="244,480 311,480 315,490 311,500 244,500 240,490" fill="#ffffff" stroke="#374151" stroke-width="1.5"/>
+  <text x="277.5" y="494" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#1f2937">0</text>
+  <polygon points="319,480 386,480 390,490 386,500 319,500 315,490" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="352.5" y="494" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#1f2937">1</text>
+  <polygon points="394,480 461,480 465,490 461,500 394,500 390,490" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="427.5" y="494" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#1f2937">2</text>
+  <polygon points="469,480 536,480 540,490 536,500 469,500 465,490" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="502.5" y="494" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#1f2937">3</text>
+  <polygon points="544,480 611,480 615,490 611,500 544,500 540,490" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="577.5" y="494" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#1f2937">4</text>
+  <polygon points="619,480 686,480 690,490 686,500 619,500 615,490" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="652.5" y="494" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#1f2937">5</text>
+  <polygon points="694,480 761,480 765,490 761,500 694,500 690,490" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="727.5" y="494" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#1f2937">6</text>
+  <polygon points="769,480 836,480 840,490 836,500 769,500 765,490" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="802.5" y="494" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#1f2937">7</text>
+  <polygon points="844,480 911,480 915,490 911,500 844,500 840,490" fill="#ffffff" stroke="#374151" stroke-width="1.5"/>
+  <text x="877.5" y="494" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#1f2937">0</text>
+
+  <!-- 每一拍做的事 -->
+  <g font-size="12" fill="#4b5563" text-anchor="middle">
+    <text x="277.5" y="520">取樣按鍵</text>
+    <text x="277.5" y="538" font-family="Consolas,monospace">ctrl_q</text>
+    <text x="352.5" y="520" font-family="Consolas,monospace">s1</text>
+    <text x="352.5" y="538">拍速度</text>
+    <text x="352.5" y="556">電腦目標</text>
+    <text x="427.5" y="520" font-family="Consolas,monospace">s2</text>
+    <text x="427.5" y="538">拍要移多少</text>
+    <text x="427.5" y="556" font-family="Consolas,monospace">dpl, dpr</text>
+    <text x="502.5" y="520" font-family="Consolas,monospace">s3</text>
+    <text x="502.5" y="538">拍移動</text>
+    <text x="502.5" y="556">球前進</text>
+    <text x="577.5" y="520" font-family="Consolas,monospace">s4</text>
+    <text x="577.5" y="538">網、桌面</text>
+    <text x="577.5" y="556" font-family="Consolas,monospace">dead4</text>
+    <text x="652.5" y="520" font-family="Consolas,monospace">s5</text>
+    <text x="652.5" y="538">擊球面</text>
+    <text x="652.5" y="556" font-family="Consolas,monospace">dead5</text>
+    <text x="727.5" y="520" font-family="Consolas,monospace">s6</text>
+    <text x="727.5" y="538">新速度</text>
+    <text x="727.5" y="556">gph、比分</text>
+    <text x="802.5" y="520">（空拍）</text>
+    <text x="877.5" y="520">停住，</text>
+    <text x="877.5" y="538">等下一幀</text>
+  </g>
+  <text x="166" y="580" font-size="12" fill="#4b5563">整步只要 7 個 CLK ≈ 108 ns，遮沒期有 51 072 個 CLK；GAME_TICKS &gt; 1（模擬加速）時其餘步每 16 拍補一次，也都在遮沒內。</text>
+</svg>

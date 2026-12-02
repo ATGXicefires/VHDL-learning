@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" font-family="'Microsoft JhengHei','Noto Sans TC',sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+  </defs>
+  <text x="20" y="32" font-size="18" font-weight="bold" fill="#1f2937">counter12_noflag：不加 turn，直接看對方的數值決定能不能數</text>
+
+  <!-- 致能邏輯 1 -->
+  <rect x="160" y="90" width="260" height="70" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="290" y="116" text-anchor="middle" font-weight="bold" fill="#111827">counter1 的致能條件</text>
+  <text x="290" y="140" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">count2 = 253</text>
+
+  <!-- 致能邏輯 2 -->
+  <rect x="160" y="250" width="260" height="80" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="290" y="274" text-anchor="middle" font-weight="bold" fill="#111827">counter2 的致能條件</text>
+  <text x="290" y="296" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">count1 = 9</text>
+  <text x="290" y="314" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">or (count1 = 0 and count2 ≠ 253)</text>
+
+  <!-- counter1 -->
+  <rect x="520" y="90" width="220" height="70" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="630" y="118" text-anchor="middle" font-weight="bold" fill="#111827">counter1 上數</text>
+  <text x="630" y="140" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">0→9</text>
+
+  <!-- counter2 -->
+  <rect x="520" y="255" width="220" height="70" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="630" y="283" text-anchor="middle" font-weight="bold" fill="#111827">counter2 下數</text>
+  <text x="630" y="305" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">253→17</text>
+
+  <!-- 致能 -->
+  <line x1="420" y1="125" x2="520" y2="125" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="420" y1="290" x2="520" y2="290" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- 交叉回授 -->
+  <path d="M740,290 L810,290 L810,65 L290,65 L290,90" fill="none" stroke="#374151" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arr)"/>
+  <text x="820" y="180" font-size="12" font-family="Consolas,monospace" fill="#4b5563">count2</text>
+  <path d="M630,160 L630,205 L290,205 L290,250" fill="none" stroke="#374151" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arr)"/>
+  <text x="640" y="190" font-size="12" font-family="Consolas,monospace" fill="#4b5563">count1</text>
+
+  <text x="20" y="365" font-size="12" fill="#4b5563">「輪到誰」藏在數值裡：counter2 停在 253 = 休息中、counter1 停在 0 且 counter2 ≠ 253 = counter2 的回合。</text>
+  <text x="20" y="385" font-size="12" fill="#4b5563">省下 1 個正反器，但判斷式綁死在 253 / 9 / 0，改範圍要兩邊一起改 → 之後的版本都改用明確的 turn / state。</text>
+</svg>

@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 760" font-family="'Microsoft JhengHei','Noto Sans TC',sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker>
+  </defs>
+  <text x="20" y="32" font-size="18" font-weight="bold" fill="#1f2937">adv7511_cfg I²C FSM（state）</text>
+  <rect x="30.0" y="102.0" width="160" height="56" rx="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="110" y="126" font-weight="bold" fill="#1f2937" text-anchor="middle">ST_POWER</text>
+  <text x="110" y="144" font-size="12" fill="#4b5563" text-anchor="middle">等 ADV7511 上電</text>
+  <rect x="30.0" y="282.0" width="160" height="56" rx="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="110" y="306" font-weight="bold" fill="#1f2937" text-anchor="middle">ST_CLEAR</text>
+  <text x="110" y="324" font-size="12" fill="#4b5563" text-anchor="middle">9 個 SCL 解卡</text>
+  <rect x="30.0" y="462.0" width="160" height="56" rx="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="110" y="486" font-weight="bold" fill="#1f2937" text-anchor="middle">ST_RETRY</text>
+  <text x="110" y="504" font-size="12" fill="#4b5563" text-anchor="middle">NACK 後等 1 s</text>
+  <rect x="290.0" y="282.0" width="160" height="56" rx="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="370" y="306" font-weight="bold" fill="#1f2937" text-anchor="middle">ST_STOP</text>
+  <text x="370" y="324" font-size="12" fill="#4b5563" text-anchor="middle">SCL 高時放開 SDA</text>
+  <rect x="290.0" y="462.0" width="160" height="56" rx="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="370" y="486" font-weight="bold" fill="#1f2937" text-anchor="middle">ST_NAK</text>
+  <text x="370" y="504" font-size="12" fill="#4b5563" text-anchor="middle">讀完回 NACK</text>
+  <rect x="530.0" y="102.0" width="160" height="56" rx="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="610" y="126" font-weight="bold" fill="#1f2937" text-anchor="middle">ST_POLL</text>
+  <text x="610" y="144" font-size="12" fill="#4b5563" text-anchor="middle">每 100 ms 讀 HPD</text>
+  <rect x="530.0" y="282.0" width="160" height="56" rx="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="610" y="306" font-weight="bold" fill="#1f2937" text-anchor="middle">ST_START</text>
+  <text x="610" y="324" font-size="12" fill="#4b5563" text-anchor="middle">SCL 高時拉低 SDA</text>
+  <rect x="530.0" y="462.0" width="160" height="56" rx="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="610" y="486" font-weight="bold" fill="#1f2937" text-anchor="middle">ST_RX</text>
+  <text x="610" y="504" font-size="12" fill="#4b5563" text-anchor="middle">收 8 bit</text>
+  <rect x="770.0" y="282.0" width="160" height="56" rx="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="850" y="306" font-weight="bold" fill="#1f2937" text-anchor="middle">ST_TX</text>
+  <text x="850" y="324" font-size="12" fill="#4b5563" text-anchor="middle">送 8 bit（MSB 先）</text>
+  <rect x="770.0" y="462.0" width="160" height="56" rx="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="850" y="486" font-weight="bold" fill="#1f2937" text-anchor="middle">ST_ACK</text>
+  <text x="850" y="504" font-size="12" fill="#4b5563" text-anchor="middle">放開 SDA 讀 ACK</text>
+  <!-- reset -->
+  <circle cx="110" cy="64" r="6" fill="#111827"/>
+  <polyline points="110,70 110,102" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="120" y="90" font-size="12" font-family="Consolas,monospace" fill="#4b5563">RST</text>
+  <!-- POWER -> CLEAR, RETRY -> CLEAR -->
+  <polyline points="110,158 110,282" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="100" y="214" font-size="12" font-family="Consolas,monospace" fill="#4b5563" text-anchor="end">wdone</text>
+  <text x="100" y="230" font-size="12" font-family="Consolas,monospace" fill="#4b5563" text-anchor="end">(T_POWER)</text>
+  <polyline points="110,462 110,338" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="100" y="394" font-size="12" font-family="Consolas,monospace" fill="#4b5563" text-anchor="end">wdone</text>
+  <text x="100" y="410" font-size="12" font-family="Consolas,monospace" fill="#4b5563" text-anchor="end">(T_RETRY)</text>
+  <!-- CLEAR -> STOP -->
+  <polyline points="190,300 292,300" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="240" y="292" font-size="12" font-family="Consolas,monospace" fill="#4b5563" text-anchor="middle">step·bitcnt=8</text>
+  <!-- STOP -> RETRY -->
+  <polyline points="330,338 165,463" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="232" y="386" font-size="12" font-family="Consolas,monospace" fill="#4b5563" text-anchor="end">step·nak</text>
+  <text x="222" y="402" font-size="12" font-family="Consolas,monospace" fill="#4b5563" text-anchor="end">/ ok_r←0</text>
+  <!-- STOP -> POLL -->
+  <polyline points="420,283 560,158" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="470" y="182" font-size="12" font-family="Consolas,monospace" fill="#4b5563" text-anchor="end">step·WRITE·tidx=LAST</text>
+  <text x="470" y="198" font-size="12" font-family="Consolas,monospace" fill="#4b5563" text-anchor="end">/ ok_r←1</text>
+  <text x="468" y="222" font-size="12" font-family="Consolas,monospace" fill="#4b5563" text-anchor="end">step·READ·ok_r·¬hpd_rise</text>
+  <text x="452" y="238" font-size="12" font-family="Consolas,monospace" fill="#4b5563" text-anchor="end">/ hpd_r←rx_sh(6)</text>
+  <!-- POLL -> START -->
+  <polyline points="610,158 610,282" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="620" y="214" font-size="12" font-family="Consolas,monospace" fill="#4b5563">wdone (T_POLL)</text>
+  <text x="620" y="230" font-size="12" font-family="Consolas,monospace" fill="#4b5563">/ job←READ</text>
+  <!-- STOP -> START (otherwise) -->
+  <polyline points="450,310 530,310" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="490" y="302" font-size="12" font-family="Consolas,monospace" fill="#4b5563" text-anchor="middle">step</text>
+  <text x="490" y="328" font-size="12" font-family="Consolas,monospace" fill="#4b5563" text-anchor="middle">(其他)</text>
+  <!-- START -> TX -->
+  <polyline points="690,310 770,310" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="730" y="302" font-size="12" font-family="Consolas,monospace" fill="#4b5563" text-anchor="middle">step</text>
+  <text x="730" y="328" font-size="12" font-family="Consolas,monospace" fill="#4b5563" text-anchor="middle">/ load</text>
+  <!-- TX -> ACK, ACK -> TX -->
+  <polyline points="875,337 875,463" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="883" y="394" font-size="12" font-family="Consolas,monospace" fill="#4b5563">step·</text>
+  <text x="883" y="410" font-size="12" font-family="Consolas,monospace" fill="#4b5563">bitcnt=7</text>
+  <polyline points="825,463 825,337" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="817" y="394" font-size="12" font-family="Consolas,monospace" fill="#4b5563" text-anchor="end">step·其他</text>
+  <text x="817" y="410" font-size="12" font-family="Consolas,monospace" fill="#4b5563" text-anchor="end">/ load</text>
+  <!-- ACK -> START (repeated START) -->
+  <polyline points="792,465 668,336" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="715" y="420" font-size="12" font-family="Consolas,monospace" fill="#4b5563" text-anchor="end">step·READ·bidx=2</text>
+  <text x="715" y="436" font-size="12" font-family="Consolas,monospace" fill="#4b5563" text-anchor="end">(repeated START)</text>
+  <!-- ACK -> RX -->
+  <polyline points="770,490 690,490" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="730" y="482" font-size="12" font-family="Consolas,monospace" fill="#4b5563" text-anchor="middle">step·READ</text>
+  <text x="730" y="506" font-size="12" font-family="Consolas,monospace" fill="#4b5563" text-anchor="middle">·bidx=3</text>
+  <!-- RX -> NAK -->
+  <polyline points="530,490 450,490" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="490" y="482" font-size="12" font-family="Consolas,monospace" fill="#4b5563" text-anchor="middle">step·</text>
+  <text x="490" y="506" font-size="12" font-family="Consolas,monospace" fill="#4b5563" text-anchor="middle">bitcnt=7</text>
+  <!-- NAK -> STOP -->
+  <polyline points="370,462 370,338" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="378" y="404" font-size="12" font-family="Consolas,monospace" fill="#4b5563">step</text>
+  <!-- ACK -> STOP (nak or write done) -->
+  <polyline points="850,518 850,562 265,562 265,324 294,324" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="557" y="580" font-size="12" font-family="Consolas,monospace" fill="#4b5563" text-anchor="middle">step·nak  或  step·WRITE·bidx=3（reg、val 都送完）</text>
+  <text x="20" y="624" font-size="13" fill="#1f2937">step = 一個 bit 時段結束（4 個 1/4 SCL：qph 0→3）；wdone = 等待計數到 T_POWER / T_POLL / T_RETRY；nak = ACK 時段取樣到 SDA = 1</text>
+  <text x="20" y="646" font-size="13" fill="#1f2937">寫入：START, 0x72, reg, val, STOP　　讀取：START, 0x72, 0x42, repeated START, 0x73, RX, NAK, STOP（bidx = 已載入的 byte 數）</text>
+  <text x="20" y="668" font-size="13" fill="#1f2937">條件由上往下優先：ACK 先看 nak；STOP 先看 nak → RETRY，再看是否該回 POLL，否則 → START 做下一筆</text>
+  <text x="20" y="690" font-size="13" fill="#1f2937">STOP 之後 job 前進：CLEAR → READ；READ 且（¬ok_r 或 hpd_rise）→ WRITE；WRITE 時 tidx + 1，寫完 LAST 才 ok_r←1</text>
+  <text x="20" y="712" font-size="13" fill="#1f2937">POWER / POLL / RETRY 期間 SCL、SDA 都放開，qph 固定在 0；離開時下一個 bit 時段從頭開始</text>
+</svg>

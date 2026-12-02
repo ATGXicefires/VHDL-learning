@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" font-family="'Microsoft JhengHei','Noto Sans TC',sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+  </defs>
+  <text x="20" y="32" font-size="18" font-weight="bold" fill="#1f2937">探測方式：用 1 kΩ 把一支排針拉到 GND，看 LED 顯示哪個編號</text>
+
+  <!-- GND -->
+  <rect x="20" y="200" width="120" height="56" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="80" y="223" text-anchor="middle" fill="#111827">板子 GND</text>
+  <text x="80" y="243" text-anchor="middle" font-size="12" fill="#4b5563">TP7 測試點</text>
+
+  <!-- 杜邦線 + 1kΩ -->
+  <line x1="140" y1="228" x2="180" y2="228" stroke="#374151" stroke-width="1.5"/>
+  <path d="M180,228 L188,216 L200,240 L212,216 L224,240 L236,216 L248,240 L256,228" fill="none" stroke="#374151" stroke-width="1.5"/>
+  <text x="218" y="206" text-anchor="middle" font-size="12" fill="#4b5563">1 kΩ</text>
+  <line x1="256" y1="228" x2="300" y2="228" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="218" y="262" text-anchor="middle" font-size="11" fill="#4b5563">一次只碰一支腳</text>
+
+  <!-- 排針 -->
+  <rect x="300" y="195" width="170" height="66" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="385" y="220" text-anchor="middle" fill="#111827">排針上的一支腳</text>
+  <text x="385" y="242" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">JA2 / J11 / J6</text>
+
+  <!-- 三用電表 -->
+  <line x1="385" y1="261" x2="385" y2="310" stroke="#374151" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arr)"/>
+  <rect x="280" y="310" width="210" height="56" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="385" y="333" text-anchor="middle" fill="#111827">三用電表（不碰電阻時）</text>
+  <text x="385" y="353" text-anchor="middle" font-size="12" fill="#4b5563">量到 3.3 V 或 2.5 V = bank 電壓</text>
+
+  <!-- FPGA -->
+  <rect x="510" y="70" width="220" height="300" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="525" y="92" font-weight="bold" fill="#111827">Zynq PL</text>
+  <rect x="530" y="110" width="180" height="56" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="620" y="133" text-anchor="middle" fill="#111827">內部上拉 PULLUP</text>
+  <text x="620" y="153" text-anchor="middle" font-size="12" fill="#4b5563">平常讀到 '1'</text>
+  <rect x="530" y="200" width="180" height="56" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="620" y="223" text-anchor="middle" font-weight="bold" fill="#111827">pin_finder</text>
+  <text x="620" y="243" text-anchor="middle" font-size="12" fill="#4b5563">哪支從 1 變 0 → 編號</text>
+  <line x1="620" y1="166" x2="620" y2="200" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="470" y1="228" x2="530" y2="228" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="476" y="220" font-size="12" font-family="Consolas,monospace" fill="#4b5563">probe</text>
+  <text x="620" y="300" text-anchor="middle" font-size="12" fill="#4b5563">178 支腳全部只當輸入</text>
+  <text x="620" y="318" text-anchor="middle" font-size="12" fill="#4b5563">外面接什麼都不會對打</text>
+
+  <!-- LED -->
+  <line x1="710" y1="228" x2="770" y2="228" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="770" y="200" width="170" height="56" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="855" y="223" text-anchor="middle" font-family="Consolas,monospace" fill="#111827">LD7..LD0</text>
+  <text x="855" y="243" text-anchor="middle" font-size="12" fill="#4b5563">亮 = 1，LD7 = MSB</text>
+
+  <!-- pin_map -->
+  <line x1="855" y1="256" x2="855" y2="300" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="770" y="300" width="170" height="56" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="855" y="323" text-anchor="middle" font-family="Consolas,monospace" fill="#111827">pin_map.txt</text>
+  <text x="855" y="343" text-anchor="middle" font-size="12" fill="#4b5563">編號 → package pin / bank</text>
+
+  <text x="20" y="400" font-size="12" fill="#4b5563">1 kΩ 是保護：誤碰 5 V 或 PS 輸出腳時電流只有幾 mA；PL 腳被拉低時遠低於輸入門檻，一定讀成 '0'。</text>
+</svg>

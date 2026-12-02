@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" font-family="'Microsoft JhengHei','Noto Sans TC',sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker>
+  </defs>
+  <text x="20" y="32" font-size="18" font-weight="bold" fill="#1f2937">hockey_ctrl 比賽階段 FSM（phase）</text>
+  <rect x="100.0" y="232.0" width="260" height="56" rx="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="230" y="256" font-weight="bold" fill="#1f2937" text-anchor="middle">PH_PLAY</text>
+  <text x="230" y="274" font-size="12" fill="#4b5563" text-anchor="middle">run = enable·¬paused_r：每 frame 走一步</text>
+  <rect x="600.0" y="132.0" width="260" height="56" rx="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="730" y="156" font-weight="bold" fill="#1f2937" text-anchor="middle">PH_GOAL</text>
+  <text x="730" y="174" font-size="12" fill="#4b5563" text-anchor="middle">停 60 frame，被進球的球門閃爍</text>
+  <rect x="600.0" y="372.0" width="260" height="56" rx="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="730" y="396" font-weight="bold" fill="#1f2937" text-anchor="middle">PH_OVER</text>
+  <text x="730" y="414" font-size="12" fill="#4b5563" text-anchor="middle">勝方比分閃爍，等 BTNC</text>
+  <!-- reset -->
+  <circle cx="230" cy="110" r="6" fill="#111827"/>
+  <polyline points="230,116 230,232" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="240" y="150" font-size="12" font-family="Consolas,monospace" fill="#4b5563">RST</text>
+  <text x="240" y="168" font-size="12" font-family="Consolas,monospace" fill="#4b5563">/ phase←PH_PLAY</text>
+  <text x="240" y="184" font-size="12" font-family="Consolas,monospace" fill="#4b5563">  比分、paused_r 清 0</text>
+  <!-- PLAY -> GOAL -->
+  <polyline points="320,232 320,150 600,150" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="332" y="106" font-size="12" font-family="Consolas,monospace" fill="#4b5563">do_goal = frame_tick·run·goal_now</text>
+  <text x="332" y="122" font-size="12" font-family="Consolas,monospace" fill="#4b5563">/ phase_cnt←60，得分方 +1，</text>
+  <text x="332" y="138" font-size="12" font-family="Consolas,monospace" fill="#4b5563">  p_scored←goal_rf，paused_r←0</text>
+  <!-- GOAL self loop -->
+  <path d="M 690 132 C 690 84, 770 84, 770 132" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="780" y="80" font-size="12" font-family="Consolas,monospace" fill="#4b5563">frame_tick·enable</text>
+  <text x="780" y="96" font-size="12" font-family="Consolas,monospace" fill="#4b5563">·phase_cnt≠0</text>
+  <text x="780" y="112" font-size="12" font-family="Consolas,monospace" fill="#4b5563">/ phase_cnt−1</text>
+  <!-- GOAL -> PLAY -->
+  <polyline points="650,188 650,268 360,268" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="372" y="290" font-size="12" font-family="Consolas,monospace" fill="#4b5563">frame_tick·goal_done·兩方都 &lt; 7</text>
+  <text x="372" y="306" font-size="12" font-family="Consolas,monospace" fill="#4b5563">/ do_serve：失分方開球</text>
+  <!-- GOAL -> OVER -->
+  <polyline points="780,188 780,372" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="790" y="260" font-size="12" font-family="Consolas,monospace" fill="#4b5563">frame_tick·goal_done·</text>
+  <text x="790" y="276" font-size="12" font-family="Consolas,monospace" fill="#4b5563">(score_p_r = 7 或</text>
+  <text x="790" y="292" font-size="12" font-family="Consolas,monospace" fill="#4b5563"> score_c_r = 7)</text>
+  <!-- OVER -> PLAY -->
+  <polyline points="600,400 230,400 230,288" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="260" y="422" font-size="12" font-family="Consolas,monospace" fill="#4b5563">frame_tick·new_game</text>
+  <text x="260" y="438" font-size="12" font-family="Consolas,monospace" fill="#4b5563">/ 比分歸 0，p_scored←0，do_serve</text>
+  <!-- PLAY self loop (pause) -->
+  <path d="M 150 287 C 136 336, 196 340, 190 289" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="20" y="358" font-size="12" font-family="Consolas,monospace" fill="#4b5563">frame_tick·enable·press_c</text>
+  <text x="20" y="374" font-size="12" font-family="Consolas,monospace" fill="#4b5563">/ paused_r 反相（暫停 / 繼續）</text>
+  <text x="20" y="476" font-size="13" fill="#1f2937">goal_now = goal_lf + goal_rf（球心出了畫面且在球門開口內）；run = enable·¬paused_r·(phase = PH_PLAY)</text>
+  <text x="20" y="498" font-size="13" fill="#1f2937">goal_done = enable·(phase = PH_GOAL)·(phase_cnt = 0)；new_game = enable·(phase = PH_OVER)·press_c</text>
+  <text x="20" y="520" font-size="13" fill="#1f2937">enable = 0（不在 mode 111）時所有轉移都停住；puck_show = ¬GOAL，goal_l / goal_r 在 GOAL，win_p / win_c 在 OVER</text>
+</svg>

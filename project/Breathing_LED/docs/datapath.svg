@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 550" font-family="'Microsoft JhengHei','Noto Sans TC',sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+  </defs>
+  <text x="20" y="32" font-size="18" font-weight="bold" fill="#1f2937">breathing_led 資料路徑：節拍 → 亮度上下數 → 量化 → PWM 比較</text>
+
+  <!-- 頂層模組 -->
+  <rect x="140" y="60" width="710" height="475" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="154" y="84" font-weight="bold" fill="#111827">breathing_led</text>
+  <text x="270" y="84" font-size="12" font-family="Consolas,monospace" fill="#4b5563">generic CLK_FREQ = 100_000_000</text>
+
+  <!-- 外部硬體：左側開關 -->
+  <rect x="20" y="109" width="100" height="46" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="70" y="128" text-anchor="middle" font-weight="bold" fill="#111827">SW1..0</text>
+  <text x="70" y="146" text-anchor="middle" font-size="12" fill="#4b5563">呼吸週期</text>
+
+  <rect x="20" y="379" width="100" height="46" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="70" y="398" text-anchor="middle" font-weight="bold" fill="#111827">SW4..2</text>
+  <text x="70" y="416" text-anchor="middle" font-size="12" fill="#4b5563">明暗解析度</text>
+
+  <rect x="20" y="466" width="100" height="46" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="70" y="485" text-anchor="middle" font-weight="bold" fill="#111827">SW7</text>
+  <text x="70" y="503" text-anchor="middle" font-size="12" fill="#4b5563">重置（撥下）</text>
+
+  <!-- 外部硬體：右側 LED -->
+  <rect x="870" y="379" width="70" height="46" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="905" y="398" text-anchor="middle" font-weight="bold" fill="#111827">LD0</text>
+  <text x="905" y="416" text-anchor="middle" font-size="12" fill="#4b5563">PWM 輸出</text>
+
+  <!-- 第 1 列：節拍 -->
+  <rect x="240" y="100" width="130" height="64" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="305" y="124" text-anchor="middle" font-weight="bold" fill="#111827">step_max 選擇</text>
+  <text x="305" y="142" text-anchor="middle" font-size="12" fill="#4b5563">依 freq_sel 查表</text>
+  <text x="305" y="158" text-anchor="middle" font-size="12" fill="#4b5563">週期 = (sel+1) 秒</text>
+
+  <rect x="470" y="100" width="140" height="64" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="540" y="124" text-anchor="middle" font-weight="bold" fill="#111827">step_div</text>
+  <text x="540" y="142" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">step_cnt[23:0]</text>
+  <text x="540" y="158" text-anchor="middle" font-size="12" fill="#4b5563">數到 step_max 歸 0</text>
+
+  <!-- 第 2 列：方向與亮度 -->
+  <rect x="240" y="230" width="130" height="64" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="305" y="254" text-anchor="middle" font-weight="bold" fill="#111827">fsm</text>
+  <text x="305" y="272" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">state</text>
+  <text x="305" y="288" text-anchor="middle" font-size="12" fill="#4b5563">UP / DOWN 換向</text>
+
+  <rect x="470" y="230" width="140" height="64" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="540" y="254" text-anchor="middle" font-weight="bold" fill="#111827">duty_ctr</text>
+  <text x="540" y="272" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">duty[7:0]</text>
+  <text x="540" y="288" text-anchor="middle" font-size="12" fill="#4b5563">UP +1・DOWN −1</text>
+
+  <rect x="700" y="230" width="110" height="64" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="755" y="254" text-anchor="middle" font-weight="bold" fill="#111827">pwm_ctr</text>
+  <text x="755" y="272" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">pwm_cnt[7:0]</text>
+  <text x="755" y="288" text-anchor="middle" font-size="12" fill="#4b5563">0→255 循環</text>
+
+  <!-- 第 3 列：量化與輸出 -->
+  <rect x="240" y="370" width="130" height="64" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="305" y="394" text-anchor="middle" font-weight="bold" fill="#111827">res_mask 選擇</text>
+  <text x="305" y="412" text-anchor="middle" font-size="12" fill="#4b5563">依 res_sel 查表</text>
+  <text x="305" y="428" text-anchor="middle" font-size="12" fill="#4b5563">階數 = 2^(8−sel)</text>
+
+  <rect x="470" y="370" width="140" height="64" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="540" y="394" text-anchor="middle" font-weight="bold" fill="#111827">量化遮罩</text>
+  <text x="540" y="412" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">duty and res_mask</text>
+  <text x="540" y="428" text-anchor="middle" font-size="12" fill="#4b5563">遮掉低位元</text>
+
+  <rect x="700" y="370" width="110" height="64" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="755" y="394" text-anchor="middle" font-weight="bold" fill="#111827">pwm_out</text>
+  <text x="755" y="412" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">pwm_cnt&lt;duty_q</text>
+  <text x="755" y="428" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">→ led_r</text>
+
+  <!-- 連線 -->
+  <line x1="120" y1="132" x2="240" y2="132" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="190" y="124" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">freq_sel[1:0]</text>
+
+  <line x1="370" y1="132" x2="470" y2="132" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="420" y="124" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">step_max[23:0]</text>
+
+  <line x1="540" y1="164" x2="540" y2="230" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <polyline points="540,197 305,197 305,230" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <circle cx="540" cy="197" r="3" fill="#374151"/>
+  <text x="548" y="218" font-size="12" font-family="Consolas,monospace" fill="#4b5563">step_tick</text>
+
+  <line x1="370" y1="252" x2="470" y2="252" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="420" y="244" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">state</text>
+
+  <line x1="470" y1="274" x2="370" y2="274" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="420" y="290" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">duty[7:0]</text>
+
+  <line x1="540" y1="294" x2="540" y2="370" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="548" y="336" font-size="12" font-family="Consolas,monospace" fill="#4b5563">duty[7:0]</text>
+
+  <line x1="755" y1="294" x2="755" y2="370" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="747" y="336" text-anchor="end" font-size="12" font-family="Consolas,monospace" fill="#4b5563">pwm_cnt[7:0]</text>
+
+  <line x1="120" y1="402" x2="240" y2="402" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="190" y="394" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">res_sel[2:0]</text>
+
+  <line x1="370" y1="402" x2="470" y2="402" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="420" y="394" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">res_mask[7:0]</text>
+
+  <line x1="610" y1="402" x2="700" y2="402" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="655" y="394" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">duty_q[7:0]</text>
+
+  <line x1="810" y1="402" x2="870" y2="402" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="830" y="394" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">led</text>
+
+  <line x1="120" y1="489" x2="240" y2="489" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="190" y="481" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">RST</text>
+  <text x="250" y="484" font-size="12" fill="#4b5563">RST = '0' 時非同步清除所有暫存器：state = UP、duty = 0、計數器歸 0、led = '0'</text>
+  <text x="250" y="502" font-size="12" fill="#4b5563">所有 process 在 CLK（100 MHz）上升緣更新，一個 process 只改一個訊號</text>
+</svg>

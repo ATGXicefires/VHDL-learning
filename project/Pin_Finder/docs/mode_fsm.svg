@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" font-family="'Microsoft JhengHei','Noto Sans TC',sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+  </defs>
+  <text x="20" y="32" font-size="18" font-weight="bold" fill="#1f2937">pin_finder 工作模式（由 cal 隱含的三種狀態）</text>
+
+  <!-- 進入點 -->
+  <circle cx="40" cy="170" r="6" fill="#111827"/>
+  <line x1="46" y1="170" x2="100" y2="170" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="20" y="150" font-size="12" fill="#4b5563">燒錄 / 上電</text>
+
+  <!-- 暖機校正 -->
+  <rect x="100" y="120" width="250" height="100" rx="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="225" y="148" text-anchor="middle" font-size="16" font-weight="bold" fill="#111827">暖機校正</text>
+  <text x="225" y="170" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">cal=1（warm_cnt 未滿，約 10 ms）</text>
+  <text x="225" y="188" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">base ← p_b，hit ← 0</text>
+  <text x="225" y="206" text-anchor="middle" font-size="12" fill="#4b5563">settled 後開始累積 noisy</text>
+
+  <!-- 偵測 -->
+  <rect x="600" y="120" width="250" height="100" rx="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="725" y="148" text-anchor="middle" font-size="16" font-weight="bold" fill="#111827">偵測</text>
+  <text x="725" y="170" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">cal=0，base / noisy 凍結</text>
+  <text x="725" y="188" text-anchor="middle" font-size="12" fill="#4b5563">LED 顯示 hit</text>
+  <text x="725" y="206" text-anchor="middle" font-size="12" fill="#4b5563">沒碰腳時 hit 保持</text>
+
+  <!-- 手動校正 -->
+  <rect x="350" y="300" width="260" height="100" rx="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="480" y="328" text-anchor="middle" font-size="16" font-weight="bold" fill="#111827">手動校正</text>
+  <text x="480" y="350" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">cal=1（rst_s='0'，SW7 撥下）</text>
+  <text x="480" y="368" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">base ← p_b，hit ← 0</text>
+  <text x="480" y="386" text-anchor="middle" font-size="12" fill="#4b5563">noisy 繼續累積（不清除）</text>
+
+  <!-- 暖機 → 偵測 -->
+  <line x1="350" y1="170" x2="600" y2="170" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="475" y="150" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">warm_cnt(20)='1'</text>
+  <text x="475" y="164" text-anchor="middle" font-size="12" fill="#4b5563">且 SW7 在上</text>
+
+  <!-- 暖機 → 手動 -->
+  <line x1="250" y1="220" x2="390" y2="300" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="120" y="268" font-size="12" fill="#4b5563">暖機完成時 SW7 在下</text>
+
+  <!-- 偵測 → 手動 -->
+  <line x1="650" y1="220" x2="570" y2="300" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="620" y="268" font-size="12" fill="#4b5563">SW7 撥下</text>
+
+  <!-- 手動 → 偵測 -->
+  <path d="M610,360 C760,360 800,300 780,220" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="800" y="310" font-size="12" fill="#4b5563">SW7 撥上</text>
+
+  <!-- 偵測自迴圈 -->
+  <path d="M690,120 C660,50 790,50 760,120" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="725" y="60" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">diff≠0 / hit ← encode(diff)</text>
+
+  <text x="20" y="440" font-size="12" fill="#4b5563">程式裡沒有 state 訊號：cal = (rst_s='0') or (warm_cnt(20)='0') 這一個組合訊號就決定是「校正」還是「偵測」。</text>
+  <text x="20" y="458" font-size="12" fill="#4b5563">暖機只發生一次（warm_cnt 數滿就停），所以上電後不用撥 SW7 也能直接開始碰腳。</text>
+</svg>

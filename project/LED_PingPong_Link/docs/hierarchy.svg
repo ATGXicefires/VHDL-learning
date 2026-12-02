@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" font-family="'Microsoft JhengHei','Noto Sans TC',sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker>
+  </defs>
+  <text x="20" y="32" font-size="18" font-weight="bold" fill="#1f2937">link_top 階層：pingpong16 + onewire_link</text>
+  <!-- 外部硬體 -->
+  <rect x="16" y="85" width="120" height="40" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="76" y="102" font-size="12" font-weight="bold" text-anchor="middle" fill="#1f2937">SW0 · F22</text>
+  <text x="76" y="118" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">role</text>
+  <rect x="16" y="165" width="120" height="40" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="76" y="182" font-size="12" font-weight="bold" text-anchor="middle" fill="#1f2937">BTND · R16</text>
+  <text x="76" y="198" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">btn_d</text>
+  <rect x="16" y="465" width="120" height="50" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="76" y="484" font-size="12" font-weight="bold" text-anchor="middle" fill="#1f2937">CLK · Y9</text>
+  <text x="76" y="504" font-size="12" font-weight="bold" text-anchor="middle" fill="#1f2937">SW7 · M15 = RST</text>
+  <text x="76" y="532" font-size="12" text-anchor="middle" fill="#4b5563">接到每個 process</text>
+  <rect x="836" y="100" width="108" height="50" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="890" y="120" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2937">Y11 排針</text>
+  <text x="890" y="139" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">JA2-19 / JA1</text>
+  <rect x="836" y="480" width="108" height="50" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="890" y="500" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2937">LD7..LD0</text>
+  <text x="890" y="519" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">led[7:0]</text>
+  <!-- link_top -->
+  <rect x="150" y="52" width="670" height="548" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="166" y="74" font-weight="bold" fill="#1f2937">link_top</text>
+  <text x="232" y="74" font-size="12" fill="#4b5563">（頂層，兩塊板子共用）</text>
+  <rect x="170" y="85" width="120" height="120" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="230" y="136" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2937">2 級 FF 同步</text>
+  <text x="230" y="154" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">sync_meta</text>
+  <text x="230" y="170" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">sync_reg</text>
+  <text x="176" y="109" font-size="12" fill="#4b5563" font-family="Consolas,monospace">role</text>
+  <text x="176" y="189" font-size="12" fill="#4b5563" font-family="Consolas,monospace">btn_d</text>
+  <text x="284" y="109" font-size="12" text-anchor="end" fill="#4b5563" font-family="Consolas,monospace">master</text>
+  <text x="284" y="189" font-size="12" text-anchor="end" fill="#4b5563" font-family="Consolas,monospace">btn_sync</text>
+  <rect x="170" y="250" width="120" height="60" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="230" y="274" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2937">run</text>
+  <text x="230" y="294" font-size="11" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">link_ok and master</text>
+  <!-- game: pingpong16 -->
+  <rect x="320" y="230" width="140" height="190" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="390" y="312" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2937">game:</text>
+  <text x="390" y="330" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2937">pingpong16</text>
+  <text x="390" y="348" font-size="11" text-anchor="middle" fill="#4b5563">（FSM 見 fsm.svg）</text>
+  <text x="326" y="284" font-size="12" fill="#4b5563" font-family="Consolas,monospace">run</text>
+  <text x="454" y="284" font-size="12" text-anchor="end" fill="#4b5563" font-family="Consolas,monospace">led_s</text>
+  <text x="454" y="374" font-size="12" text-anchor="end" fill="#4b5563" font-family="Consolas,monospace">btn_s</text>
+  <text x="326" y="394" font-size="12" fill="#4b5563" font-family="Consolas,monospace">btn_m</text>
+  <text x="390" y="414" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">led_m</text>
+  <rect x="492" y="245" width="98" height="70" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="541" y="266" font-size="12" font-weight="bold" text-anchor="middle" fill="#1f2937">tx_data 選擇</text>
+  <text x="541" y="285" font-size="11" text-anchor="middle" fill="#1f2937">主機：led_s</text>
+  <text x="541" y="302" font-size="11" text-anchor="middle" fill="#1f2937">從機：btn_sync</text>
+  <!-- comm: onewire_link -->
+  <rect x="620" y="230" width="170" height="190" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="705" y="318" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2937">comm:</text>
+  <text x="705" y="336" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2937">onewire_link</text>
+  <text x="705" y="354" font-size="11" text-anchor="middle" fill="#4b5563">（協定見 onewire.svg）</text>
+  <text x="670" y="250" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">line_low</text>
+  <text x="752" y="250" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">line_in</text>
+  <text x="626" y="284" font-size="12" fill="#4b5563" font-family="Consolas,monospace">tx_data</text>
+  <text x="626" y="374" font-size="12" fill="#4b5563" font-family="Consolas,monospace">rx_data</text>
+  <text x="626" y="399" font-size="12" fill="#4b5563" font-family="Consolas,monospace">master</text>
+  <text x="705" y="414" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">link_ok</text>
+  <!-- open-drain 三態 -->
+  <rect x="630" y="85" width="170" height="100" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="705" y="106" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2937">open-drain</text>
+  <text x="700" y="129" font-size="11" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">link &lt;= '0' / 'Z'</text>
+  <text x="705" y="148" font-size="12" text-anchor="middle" fill="#1f2937">永遠不輸出 '1'</text>
+  <text x="705" y="168" font-size="12" text-anchor="middle" fill="#1f2937">line_in = 讀回線上電位</text>
+  <text x="795" y="129" font-size="12" text-anchor="end" fill="#4b5563" font-family="Consolas,monospace">link</text>
+  <rect x="170" y="455" width="150" height="100" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="245" y="478" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2937">等待圖樣</text>
+  <text x="245" y="498" font-size="11" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">wait_div / wait_phase</text>
+  <text x="245" y="518" font-size="12" text-anchor="middle" fill="#1f2937">每 0.25 s 切換</text>
+  <text x="245" y="538" font-size="12" text-anchor="middle" fill="#1f2937">LD4+LD3 ↔ LD6+LD1</text>
+  <!-- led_out -->
+  <rect x="370" y="455" width="230" height="100" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="485" y="478" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2937">led_out（三選一 → led_r）</text>
+  <text x="485" y="499" font-size="12" text-anchor="middle" fill="#1f2937">link_ok = 0 → wait_v</text>
+  <text x="485" y="517" font-size="12" text-anchor="middle" fill="#1f2937">否則 master = 1 → led_m</text>
+  <text x="485" y="535" font-size="12" text-anchor="middle" fill="#1f2937">否則（從機）→ rx_data</text>
+  <!-- 連線 -->
+  <polyline points="136,105 170,105" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <polyline points="136,185 170,185" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <circle cx="152" cy="185" r="3" fill="#374151"/>
+  <polyline points="152,185 152,390 320,390" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="236" y="383" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">btn_d</text>
+  <polyline points="230,205 230,250" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="236" y="232" font-size="12" fill="#4b5563" font-family="Consolas,monospace">master</text>
+  <polyline points="230,335 230,310" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="230" y="348" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">link_ok</text>
+  <polyline points="290,280 320,280" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <polyline points="290,185 541,185 541,245" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="420" y="178" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">btn_sync</text>
+  <polyline points="460,280 492,280" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <polyline points="590,280 620,280" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <polyline points="620,370 460,370" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="540" y="362" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">rx_data(0)</text>
+  <circle cx="476" cy="370" r="3" fill="#374151"/>
+  <polyline points="476,370 476,455" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="482" y="440" font-size="12" fill="#4b5563" font-family="Consolas,monospace">rx_data</text>
+  <polyline points="598,395 620,395" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="594" y="399" font-size="12" text-anchor="end" fill="#4b5563" font-family="Consolas,monospace">master</text>
+  <polyline points="705,420 705,445" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="705" y="458" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">link_ok</text>
+  <polyline points="390,420 390,455" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <polyline points="670,230 670,185" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <polyline points="752,185 752,230" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <polyline points="800,125 836,125" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <polyline points="320,505 370,505" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="345" y="497" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">wait_v</text>
+  <polyline points="600,505 836,505" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="718" y="497" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">led_r → led</text>
+  <polyline points="440,578 440,555" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="440" y="591" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">link_ok</text>
+  <polyline points="540,578 540,555" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="540" y="591" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">master</text>
+  <text x="20" y="624" font-size="12" fill="#4b5563">只畫一小段、尾端標名字的線 = 接到同名訊號（master、link_ok 用到的地方太多，省略長線）。</text>
+</svg>

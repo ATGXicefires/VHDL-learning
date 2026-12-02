@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" font-family="'Microsoft JhengHei','Noto Sans TC',sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker>
+  </defs>
+  <text x="20" y="32" font-size="18" font-weight="bold" fill="#1f2937">LED_PingPong_Link 雙板系統圖（兩塊燒同一個 link_top.bit）</text>
+  <!-- EGO-XZ7 -->
+  <rect x="20" y="56" width="380" height="300" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="36" y="80" font-size="16" font-weight="bold" fill="#1f2937">EGO-XZ7</text>
+  <text x="114" y="80" font-size="13" fill="#1f2937">（建議 SW0 = 1 → 主機）</text>
+  <rect x="36" y="96" width="214" height="112" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="143" y="120" font-weight="bold" text-anchor="middle" fill="#1f2937">xc7z020 · link_top</text>
+  <text x="143" y="142" font-size="13" text-anchor="middle" fill="#1f2937">pingpong16 跑整局遊戲</text>
+  <text x="143" y="164" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">run = link_ok and master</text>
+  <text x="143" y="186" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">led = led_m</text>
+  <rect x="284" y="106" width="104" height="92" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="336" y="126" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2937">JA2（Pi-CON）</text>
+  <text x="336" y="154" font-size="13" text-anchor="middle" fill="#1f2937">19 = Y11 訊號</text>
+  <text x="336" y="178" font-size="13" text-anchor="middle" fill="#1f2937">20 = GND</text>
+  <polyline points="250,150 284,150" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <text x="267" y="143" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">link</text>
+  <rect x="36" y="226" width="108" height="44" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="90" y="244" font-size="12" font-weight="bold" text-anchor="middle" fill="#1f2937">SW7 · RST</text>
+  <text x="90" y="262" font-size="12" text-anchor="middle" fill="#1f2937">撥上 = 運作</text>
+  <rect x="156" y="226" width="108" height="44" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="210" y="244" font-size="12" font-weight="bold" text-anchor="middle" fill="#1f2937">SW0 · role</text>
+  <text x="210" y="262" font-size="12" text-anchor="middle" fill="#1f2937">1 主機 / 0 從機</text>
+  <rect x="276" y="226" width="108" height="44" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="330" y="244" font-size="12" font-weight="bold" text-anchor="middle" fill="#1f2937">BTND · btn_d</text>
+  <text x="330" y="262" font-size="12" text-anchor="middle" fill="#1f2937">擊球 / 發球</text>
+  <polyline points="90,226 90,208" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <polyline points="210,226 210,208" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <polyline points="330,226 330,216 240,216 240,208" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <!-- ZedBoard -->
+  <rect x="560" y="56" width="380" height="300" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="576" y="80" font-size="16" font-weight="bold" fill="#1f2937">ZedBoard</text>
+  <text x="662" y="80" font-size="13" fill="#1f2937">（建議 SW0 = 0 → 從機）</text>
+  <rect x="710" y="96" width="214" height="112" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="817" y="120" font-weight="bold" text-anchor="middle" fill="#1f2937">xc7z020 · link_top</text>
+  <text x="817" y="142" font-size="13" text-anchor="middle" fill="#1f2937">pingpong16 停在 SERVE</text>
+  <text x="817" y="164" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">run = 0（master = 0）</text>
+  <text x="817" y="186" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">led = rx_data</text>
+  <rect x="572" y="106" width="104" height="92" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="624" y="126" font-size="13" font-weight="bold" text-anchor="middle" fill="#1f2937">Pmod JA</text>
+  <text x="624" y="154" font-size="13" text-anchor="middle" fill="#1f2937">1 = Y11 訊號</text>
+  <text x="624" y="178" font-size="13" text-anchor="middle" fill="#1f2937">5 = GND</text>
+  <polyline points="676,150 710,150" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <text x="693" y="143" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">link</text>
+  <rect x="576" y="226" width="108" height="44" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="630" y="244" font-size="12" font-weight="bold" text-anchor="middle" fill="#1f2937">SW7 · RST</text>
+  <text x="630" y="262" font-size="12" text-anchor="middle" fill="#1f2937">撥上 = 運作</text>
+  <rect x="696" y="226" width="108" height="44" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="750" y="244" font-size="12" font-weight="bold" text-anchor="middle" fill="#1f2937">SW0 · role</text>
+  <text x="750" y="262" font-size="12" text-anchor="middle" fill="#1f2937">1 主機 / 0 從機</text>
+  <rect x="816" y="226" width="108" height="44" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="870" y="244" font-size="12" font-weight="bold" text-anchor="middle" fill="#1f2937">BTND · btn_d</text>
+  <text x="870" y="262" font-size="12" text-anchor="middle" fill="#1f2937">擊球 / 發球</text>
+  <polyline points="630,226 630,216 720,216 720,208" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <polyline points="750,226 750,208" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <polyline points="870,226 870,208" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <!-- 板間接線：1 條訊號 + 1 條 GND -->
+  <polyline points="388,150 455,150" fill="none" stroke="#374151" stroke-width="1.5"/>
+  <rect x="455" y="140" width="50" height="20" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="480" y="155" font-size="12" text-anchor="middle" fill="#1f2937">1 kΩ</text>
+  <polyline points="505,150 572,150" fill="none" stroke="#374151" stroke-width="1.5"/>
+  <circle cx="388" cy="150" r="3" fill="#374151"/>
+  <circle cx="572" cy="150" r="3" fill="#374151"/>
+  <text x="480" y="128" font-size="12" font-weight="bold" text-anchor="middle" fill="#1f2937">訊號線 Y11 ↔ Y11</text>
+  <polyline points="388,174 572,174" fill="none" stroke="#374151" stroke-width="1.5"/>
+  <circle cx="388" cy="174" r="3" fill="#374151"/>
+  <circle cx="572" cy="174" r="3" fill="#374151"/>
+  <text x="480" y="190" font-size="12" font-weight="bold" text-anchor="middle" fill="#1f2937">GND</text>
+  <text x="480" y="212" font-size="12" text-anchor="middle" fill="#4b5563">open-drain：只拉低或放開</text>
+  <text x="480" y="228" font-size="12" text-anchor="middle" fill="#4b5563">高電位靠兩端 PULLUP</text>
+  <!-- 線上資料方向 -->
+  <polyline points="410,262 550,262" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="480" y="254" font-size="12" text-anchor="middle" fill="#4b5563">led_s（每 1 ms 一框）</text>
+  <polyline points="550,300 410,300" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="480" y="292" font-size="12" text-anchor="middle" fill="#4b5563">BTND（收到後隔 2 位元回）</text>
+  <!-- 16 格球道：主機 LD0 = ball(0) ... 從機 LD0 = ball(15) -->
+  <rect x="36" y="302" width="34" height="26" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="53.0" y="320" font-size="11" text-anchor="middle" fill="#1f2937">LD0</text>
+  <text x="53.0" y="344" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">0</text>
+  <rect x="79" y="302" width="34" height="26" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="96.0" y="320" font-size="11" text-anchor="middle" fill="#1f2937">LD1</text>
+  <text x="96.0" y="344" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">1</text>
+  <rect x="122" y="302" width="34" height="26" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="139.0" y="320" font-size="11" text-anchor="middle" fill="#1f2937">LD2</text>
+  <text x="139.0" y="344" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">2</text>
+  <rect x="165" y="302" width="34" height="26" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="182.0" y="320" font-size="11" text-anchor="middle" fill="#1f2937">LD3</text>
+  <text x="182.0" y="344" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">3</text>
+  <rect x="208" y="302" width="34" height="26" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="225.0" y="320" font-size="11" text-anchor="middle" fill="#1f2937">LD4</text>
+  <text x="225.0" y="344" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">4</text>
+  <rect x="251" y="302" width="34" height="26" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="268.0" y="320" font-size="11" text-anchor="middle" fill="#1f2937">LD5</text>
+  <text x="268.0" y="344" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">5</text>
+  <rect x="294" y="302" width="34" height="26" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="311.0" y="320" font-size="11" text-anchor="middle" fill="#1f2937">LD6</text>
+  <text x="311.0" y="344" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">6</text>
+  <rect x="337" y="302" width="34" height="26" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="354.0" y="320" font-size="11" text-anchor="middle" fill="#1f2937">LD7</text>
+  <text x="354.0" y="344" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">7</text>
+  <rect x="890" y="302" width="34" height="26" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="907.0" y="320" font-size="11" text-anchor="middle" fill="#1f2937">LD0</text>
+  <text x="907.0" y="344" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">15</text>
+  <rect x="847" y="302" width="34" height="26" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="864.0" y="320" font-size="11" text-anchor="middle" fill="#1f2937">LD1</text>
+  <text x="864.0" y="344" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">14</text>
+  <rect x="804" y="302" width="34" height="26" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="821.0" y="320" font-size="11" text-anchor="middle" fill="#1f2937">LD2</text>
+  <text x="821.0" y="344" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">13</text>
+  <rect x="761" y="302" width="34" height="26" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="778.0" y="320" font-size="11" text-anchor="middle" fill="#1f2937">LD3</text>
+  <text x="778.0" y="344" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">12</text>
+  <rect x="718" y="302" width="34" height="26" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="735.0" y="320" font-size="11" text-anchor="middle" fill="#1f2937">LD4</text>
+  <text x="735.0" y="344" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">11</text>
+  <rect x="675" y="302" width="34" height="26" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="692.0" y="320" font-size="11" text-anchor="middle" fill="#1f2937">LD5</text>
+  <text x="692.0" y="344" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">10</text>
+  <rect x="632" y="302" width="34" height="26" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="649.0" y="320" font-size="11" text-anchor="middle" fill="#1f2937">LD6</text>
+  <text x="649.0" y="344" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">9</text>
+  <rect x="589" y="302" width="34" height="26" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="606.0" y="320" font-size="11" text-anchor="middle" fill="#1f2937">LD7</text>
+  <text x="606.0" y="344" font-size="12" text-anchor="middle" fill="#4b5563" font-family="Consolas,monospace">8</text>
+  <polyline points="371,315 589,315" fill="none" stroke="#374151" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <text x="480" y="334" font-size="12" text-anchor="middle" fill="#4b5563">兩塊在 LD7 相接</text>
+  <text x="36" y="382" font-size="13" fill="#1f2937">▲ 主機玩家守 LD0 = ball(0)</text>
+  <text x="924" y="382" font-size="13" text-anchor="end" fill="#1f2937">從機玩家守 LD0 = ball(15) ▲</text>
+  <text x="480" y="382" font-size="12" text-anchor="middle" fill="#4b5563">下方數字 = ball 位元（one-hot）</text>
+  <!-- 主從規則 -->
+  <rect x="20" y="400" width="920" height="140" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="36" y="424" font-weight="bold" fill="#1f2937">主從怎麼決定</text>
+  <text x="36" y="448" font-size="13" fill="#1f2937">• SW0 經 2 級 FF 同步成 master：1 = 主機，跑整個 pingpong16，把 led_s 送給從機；0 = 從機，只回傳自己的 BTND。</text>
+  <text x="36" y="468" font-size="13" fill="#1f2937">• 從機的 LED 直接顯示收到的 rx_data，比分只存在主機一份，所以兩塊顯示的比分不可能對不起來。</text>
+  <text x="36" y="488" font-size="13" fill="#1f2937">• 兩塊撥成一樣時：主機 KEY = 11111111、從機 KEY = 01011010，收到的框校驗對不上，link_ok 永遠是 0。</text>
+  <text x="36" y="508" font-size="13" fill="#1f2937">• link_ok = 0（還沒連上或斷線 50 ms）：兩塊都顯示 LD4+LD3 ↔ LD6+LD1 交替的等待圖樣，遊戲凍結。</text>
+  <text x="36" y="528" font-size="13" fill="#1f2937">• 時脈、開關、按鈕、LED 腳位兩塊相同，連線腳也都是 Y11，所以一個 bit 檔兩塊通用。</text>
+</svg>
