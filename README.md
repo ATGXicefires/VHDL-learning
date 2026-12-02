@@ -22,3 +22,7 @@ FPGA / VHDL 課程的作業與專案。
 | [Pin_Finder](project/Pin_Finder) | 實測排針腳位對應 PL package pin 的工具 bitstream（板子沒有公開電路圖） |
 
 每個專案資料夾內都有 Vivado 專案檔（`.xpr`）、VHDL 原始碼、約束檔（`.xdc`）與 testbench；Vivado 產生的 build 目錄不放進庫裡，開專案後重新 synth / impl 即可。
+
+## 一鍵燒錄
+
+[一鍵燒錄](一鍵燒錄) 資料夾裡每個專案各有一個 `.bat`，雙擊就透過 JTAG 燒錄該專案的 bitstream（其他 `.bit` 拖到 `program_bit.bat` 上）。
