@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" font-family="'Microsoft JhengHei','Noto Sans TC',sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <text x="20" y="32" font-size="18" font-weight="bold" fill="#1f2937">仲裁：M1、M2 同一拍 START，到第 2 個 byte 的 bit 4 才分出勝負</text>
+  <!-- 欄位底色 -->
+  <rect x="120" y="60" width="40" height="300" fill="#e5e7eb"/>
+  <rect x="160" y="60" width="252" height="300" fill="#dbeafe"/>
+  <rect x="412" y="60" width="36" height="300" fill="#ede9fe"/>
+  <rect x="448" y="60" width="36" height="300" fill="#d1fae5"/>
+  <rect x="484" y="60" width="288" height="300" fill="#ffedd5"/>
+  <text x="140" y="78" text-anchor="middle" font-size="12" fill="#374151">S</text>
+  <text x="286" y="78" text-anchor="middle" font-size="12" fill="#1e40af">位址 0x42（7 bit）</text>
+  <text x="430" y="78" text-anchor="middle" font-size="12" fill="#5b21b6">W</text>
+  <text x="466" y="78" text-anchor="middle" font-size="12" fill="#065f46">ACK</text>
+  <text x="628" y="78" text-anchor="middle" font-size="12" fill="#9a3412">暫存器 byte：M1 = 0x00，M2 = 0x10</text>
+  <!-- 標籤 -->
+  <text x="20" y="120" font-weight="bold" fill="#1f2937">SCL</text>
+  <text x="20" y="190" font-weight="bold" fill="#1f2937">M1 SDA</text>
+  <text x="20" y="250" font-weight="bold" fill="#1f2937">M2 SDA</text>
+  <text x="20" y="320" font-weight="bold" fill="#1f2937">匯流排 SDA</text>
+  <text x="20" y="338" font-size="11" fill="#6b7280">（wired-AND）</text>
+  <!-- SCL: 9+9 bits, 36 px each, starts at 160 -->
+  <polyline fill="none" stroke="#ca8a04" stroke-width="2" points="100,100 160,100 160,130 169,130 169,100 187,100 187,130 205,130 205,100 223,100 223,130 241,130 241,100 259,100 259,130 277,130 277,100 295,100 295,130 313,130 313,100 331,100 331,130 349,130 349,100 367,100 367,130 385,130 385,100 403,100 403,130 421,130 421,100 439,100 439,130 457,130 457,100 475,100 475,130 493,130 493,100 511,100 511,130 529,130 529,100 547,100 547,130 565,130 565,100 583,100 583,130 601,130 601,100 619,100 619,130 637,130 637,100 655,100 655,130 673,130 673,100 691,100 691,130 709,130 709,100 727,100 727,130 745,130 745,100 763,100 763,130 780,130"/>
+  <!-- M1 SDA: start low at 140; addr 1000010 W0 ACK(release) 00000000 -->
+  <polyline fill="none" stroke="#2563eb" stroke-width="2" points="100,170 140,170 140,200 160,200 160,170 196,170 196,200 340,200 340,170 376,170 376,200 448,200 448,170 484,170 484,200 780,200"/>
+  <!-- M2 SDA: same until bit 4 of reg byte (0x10 = 00010000) -> at 484+3*36=592 tries 1 then releases -->
+  <polyline fill="none" stroke="#7c3aed" stroke-width="2" points="100,230 140,230 140,260 160,260 160,230 196,230 196,260 340,260 340,230 376,230 376,260 448,260 448,230 484,230 484,260 592,260 592,230 780,230"/>
+  <!-- bus -->
+  <polyline fill="none" stroke="#111827" stroke-width="2" points="100,300 140,300 140,330 160,330 160,300 196,300 196,330 340,330 340,300 376,300 376,330 448,330 448,330 780,330"/>
+  <text x="466" y="352" text-anchor="middle" font-size="11" fill="#065f46">slave 拉低</text>
+  <!-- lost marker -->
+  <line x1="610" y1="60" x2="610" y2="370" stroke="#db2777" stroke-width="3"/>
+  <text x="120" y="392" font-size="13" font-weight="bold" fill="#db2777">粉紅線：M2 放開 SDA 想送 1，卻在 SCL 高時讀到 0 → lost，立刻放開 SCL / SDA</text>
+  <text x="120" y="412" font-size="12" fill="#4b5563">M1 什麼都沒感覺到，繼續送完；M2 等 M1 的 STOP 之後重來</text>
+</svg>

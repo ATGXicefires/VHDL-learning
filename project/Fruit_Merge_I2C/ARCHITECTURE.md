@@ -1,0 +1,131 @@
+# Fruit_Merge_I2C 架構
+
+LAB 8 的 I2C 實驗。匯流排上有 2 個 master、2 個 slave，同一塊板子上用 JA2 的 4 支腳加 2 條杜邦線連成一條真正的 open-drain 匯流排；遊戲（合成水果）、記分板、螢幕上的波形都是這條匯流排的使用者。
+
+`fm_top` 只負責時脈、腳位和 HDMI 輸出。HDMI 部分直接沿用 Pong_HDMI / VGA_Screen 上板驗證過的模組，ADV7511 的設定走的是另一條 I2C，和 LAB 8 的匯流排無關。其餘全部在 `fm_core`，整個設計只有一個 65 MHz 像素時脈域。操作、接線、規則見 [README.md](README.md)。
+
+---
+
+## 1. 頂層階層
+
+![fm_top 階層](docs/hierarchy.svg)
+
+- **只有一個時脈域**：`clk65`（從 Pong_HDMI 引用）把 100 MHz 變成 65 MHz，I2C、遊戲、物理、繪圖、HDMI 全部用它。I2C 的 SCL 是用這個時脈「數」出來的訊號，不是另一個時脈。
+- **`core_rst = RST and locked`**：MMCM 鎖定前讓整個核心保持重置。
+- **I2C 腳位只會推 `'0'` 或 `'Z'`**：`fm_top` 把 `m_scl_o` 之類的「1 = 拉低」轉成 `'0' / 'Z'`，再把腳位讀回來給核心，讀到的是匯流排實際的電位，包含別人的拉低和上拉的上升時間。
+- **按鈕不直接進遊戲**：`fm_core` 同步之後只交給 M1，M1 經 I2C 寫進遊戲 slave。所以拔掉杜邦線，遊戲就收不到按鈕；這就是「按鈕資料真的走過 I2C」的證明。
+- **`vid_en` 之前影像腳高阻抗**：和 Pong_HDMI 相同。
+
+## 2. 匯流排拓撲
+
+![I2C 匯流排](docs/i2c_bus.svg)
+
+- **兩側各一組腳位**：master 側用 JA2-19 / 21，slave 側用 JA2-23 / 24。用 2 條杜邦線接起來才是一條匯流排，所以真的有「線」可以量、可以拔。
+- **同一側先在晶片裡 wired-AND**：兩個 master 的「拉低」OR 起來後才推腳位；兩個 slave 的 SDA 也是。FPGA 的一支腳不能有兩個三態驅動，所以在腳位前先合併。邏輯上和多個開汲極輸出接在同一條線上一模一樣。
+- **所有人讀的都是腳位**：master 送 1（放開）時，讀回來的是匯流排上真正的值，所以能發現別人在拉低（仲裁）、別人還拉著 SCL（時脈同步）。
+- **SW3 內部迴路**：把另一側的拉低也併進來（`s_sda_in = s_sda_i and not (loop and m_sda_low)` 等）。有接線時打開也不會衝突，因為全部都是 wired-AND。
+- **slave 不推 SCL**：暫存器都是現成的值，不需要 clock stretching，slave 側的 SCL 只當輸入。master 還是支援 stretching（`hold`），也是時脈同步需要的。
+
+## 3. i2c_master
+
+![i2c_master 狀態機](docs/master_fsm.svg)
+
+- **介面是「一次交易」**：`go` 一拍，帶 `addr`、`wlen`（0..5 個寫入 byte）、`wdata`、`rlen`（0..4 個讀取 byte）。寫入的第 1 個 byte 照慣例是暫存器位址。有寫又有讀時，中間用 repeated START，不放開匯流排，別的 master 插不進來。
+- **bit 時段 = 4 個 1/4 週期**：`qph` 0 = SCL 低、換 SDA；1、2 = SCL 高；3 = SCL 低。SDA 在 qph 1 結束時取樣，正好在高電位的中間。
+  - START = SCL 高時 SDA 1 → 0，STOP = SCL 高時 SDA 0 → 1。
+  - 從空閒開始的 START 不先把 SCL 拉低，免得別的 master 看到一個奇怪的 SCL 脈衝。
+- **輸出先經暫存器**：`scl_r` / `sda_r`。組合邏輯的突波如果直接出去，slave 會把它當成 SCL 邊緣。
+- **`QUARTER = 163`**：65 MHz / (4 × 163) ≈ 99.7 kHz。加上每個 bit 等 SCL 真的變高的時間（濾波器 + 同步約 11 拍），實際約 98 kHz。
+
+### 多 master 的三件事
+
+1. **匯流排空閒才開始**：master 自己監看 START / STOP（`bus_busy`）。看到 STOP 後還要再空 1/4 bit（`free_cnt`）才送 START，這也是規格的 bus free time。
+   - `bus_busy` 有逾時 `TOUT`（約 1 ms 沒有 SCL 邊緣就當作空閒），交易做到一半被拔線也不會永遠卡住。
+2. **時脈同步**（SCL 是 wired-AND）：
+   - `hold`：qph 1 放開 SCL 後，SCL 還是低就不數。可能是別的 master 還沒放，也可能是 slave 在拉長。
+   - `early`：qph 2 看到 SCL 被別人拉低，就跟著提早進 qph 3。
+   - 結果兩個 master 的 SCL 自動對齊成「最晚放開的開始、最早拉低的結束」。`i2c_tb` 第 6 項故意讓兩個 master 錯開 3 拍開始，驗證這個機制。
+3. **仲裁**：TX 狀態送 1（放開 SDA），卻在取樣點讀到 0，表示別人在送 0，自己輸了（`lost`）。
+   - 輸了就立刻放開 SCL、SDA，進 LOST 等對方 STOP，再回報 `done` + `lost`，使用者重新 `go` 一次就好。
+   - 位址或資料比較小的一方會贏，而且贏的一方送出去的波形完全沒被破壞，它根本不知道有人和它競爭。
+
+## 4. 仲裁實例：每個 frame 都撞一次
+
+![仲裁](docs/arbitration.svg)
+
+- `fm_masters` 讓 M1、M2 都在 `frame_tick` 那一拍 `go`。兩個 master 同時等到匯流排空閒，同一拍送出 START。
+- 第 1 個 byte 都是 `0x42 + W`，完全一樣，slave 回 ACK。第 2 個 byte M1 送 `0x00`（按鈕暫存器）、M2 送 `0x10`（分數暫存器），前 3 bit 一樣，第 4 bit M2 送 1、M1 送 0，M2 輸。
+- M2 等 M1 的 STOP 後重來：`W 0x42 [0x10]`、`Sr`、`R 0x42` 讀 4 byte。成功後再 `W 0x43 [0x00][4 byte]` 寫進記分板。
+- `i2c_sniffer` 在 `frame_tick` 後擷取第一筆交易，剛好就是這筆有仲裁的。螢幕上看到的是 M1 的完整波形，加上 M2 放棄的那一點（粉紅線）。
+- SW2 讓 M2 晚半個 frame 出發，兩邊就不會再撞，`ARB LOST` 停止增加，當對照組。
+
+## 5. i2c_slave、遊戲與記分板
+
+- **`i2c_slave` 只看 SCL 邊緣**：SCL、SDA 先經 `i2c_filter`（2 級 FF 同步 + 連續 8 拍相同才換），濾掉慢速上升邊緣穿過門檻時的抖動。
+  - 收的時候在 SCL 上升取樣；送的時候在 SCL 下降之後才換 SDA。
+  - START 隨時都能重新開始（repeated START）。逾時 `TOUT` 沒有 SCL 邊緣就放開 SDA 回空閒，避免 master 被拔線時 slave 永遠拉著 SDA。
+- **暫存器介面**：寫入的第 1 個 byte 設位址指標 `ptr`，之後每寫一個（輸出 `wr_en` 一拍）、每讀一個都加 1。讀的資料由使用者依 `rd_reg` 用組合邏輯給 `rd_data`，在進入送資料狀態的那個 SCL 下降載入。
+- **`fm_game`（0x42）**：
+  - 寫 0x00 = 按鈕。只在 `tick`（每 frame）看一次，機械彈跳比一個 frame 短，自然被濾掉。
+  - `BTN_TOUT` 個 frame 沒收到按鈕就當作全部放開，拔線那一刻剛好按著左，游標也不會一直跑。
+  - 規則：游標移動與夾邊、冷卻、隨機下一顆、加分、最高等級、警戒計時、結束 / 重開。
+- **`fm_scoreboard`（0x43）**：4 個暫存器。螢幕右邊的 SCORE、NEXT、BEST LEVEL 和 LED 只看這裡，不直接接遊戲引擎。數字有動，就證明資料走完了 0x42 → M2 → 0x43。
+
+## 6. 物理引擎 fm_phys
+
+![fm_phys 一個 step](docs/phys_step.svg)
+
+- **一個 CLK 只處理 1 顆或 1 對**：24 顆共用一組加法器、乘法器（4 個 DSP）、開根號和除法器。step 在 `frame_tick` 後開始，實測最長約 6k CLK，一個 frame 有約 1M CLK，非常寬裕。
+- **Verlet 積分**：不另外存速度，`v = pos − old`。
+  - 碰撞處理只要把兩顆推開（改位置），速度自然跟著變，不用算碰撞後的速度。
+  - 推開時 `old` 也跟著移一半，推開量只有一半變成速度：堆疊比較穩，不會一直抖。
+- **阻尼往 0 截**：大小減 1/16 再減 1。只減 1/16 的話，`|v| < 16`（不到 1 像素 / frame）的小速度永遠不會停，算術右移還會讓正負方向不對稱。
+- **配對**：先比 `|dx|`、`|dy|` 和 `R` 快速排除，大部分的對 4 拍就結束。真的重疊才開根號（13 拍）、除法（12 拍）。
+  - 同等級就合成：中點、等級 + 1、速度歸零；兩顆 L9 一起消失。
+  - 不同等級就沿連心線各退 `ov / 2`。
+- **陣列讀出先暫存**：`ci_*` / `cj_*` 每拍從陣列讀出 `ii`、`jj` 那顆，下一拍才計算。24 選 1 的多工器很寬，拆成兩拍 65 MHz 才收得住時序。
+- **快照**：`frame_tick` 時物理一定已經做完，這時把位置抄到 `sx / sy / slv / son`。繪圖整個 frame 都看到同一份，畫面不會撕裂。
+
+## 7. 畫面
+
+- **`fm_spans`：每條線先算好圓的範圍**。每個像素都判斷 26 個圓的話，要 52 個乘法器算 `(x−cx)² + (y−cy)²`。改成水平遮沒時（每條線 320 拍，只用約 30 拍）一個 CLK 處理一個圓：
+  - `dy` = 下一條線到圓心的距離，查半寬表 `HW(lv, |dy|)`（`fm_pkg` 在 elaboration 時用整數開根號產生），得到 `[cx − w, cx + w]`。
+  - 順便算外框（左右 2 像素、上下端整行）和左上方的反光區。
+  - 寫在「下一行」那一份，`x = 1343` 時整份換成目前這一份。
+- **`fm_draw`：4 級管線**。
+  - 第 1 拍：26 個區間比較、字元、波形記憶體讀取。
+  - 第 2 拍：選出 index 最小的圓、字型那一列、波形線條。
+  - 第 3 拍：顏色、字的那一點。
+  - 第 4 拍：依優先順序疊起來（GAME OVER > 文字 > 水果 > 等級表 > 導引線 / 警戒線 > 箱子 > 波形 > 背景）。
+  - `hs / vs / de` 用 `delay_line` 延遲同樣 4 拍。
+- **文字**：兩層字元格，8×8（小字）和 16×16（大字，5×7 字型放大 2 倍）。格子是 2 的次方，行列直接取 `x`、`y` 的高位元，不用除法。
+  - 字串寫在 `l1_text` / `l2_text` 兩個函式裡。
+  - 小寫字母代表變數，對應 `dyn` 的第幾個 nibble，例如 `abcde` 是分數的 5 位 BCD（`fm_bcd` 每 frame 用 double dabble 轉一次）。
+- **`i2c_sniffer`：波形可視化**。
+  - 每個取樣存 6 bit：`lost`、`tag`（3 bit）、`SDA`、`SCL`。取樣間隔 `QUARTER / 4`，1 個 bit 約 16 像素。
+  - `tag` 是即時解碼出來的：數 SCL 邊緣，分出 START / STOP、位址、R/W、ACK、NACK、資料。
+  - 每收完一個 byte，記下起點、值、有沒有 ACK，畫成 hex 標籤。
+  - 雙緩衝：擷取寫在背後那一份，確定要顯示才整份切換，畫面不會看到寫到一半的波形。SW1 時沒有仲裁的擷取直接丟掉。
+
+## 8. 模組 / 檔案對照
+
+| 模組 | 檔案 | 角色 |
+|---|---|---|
+| `fm_top` | `fm_top.vhd` | 頂層：MMCM、JA2 I2C 腳位、HDMI、LED 頁 |
+| `fm_core` | `fm_core.vhd` | 65 MHz 核心：匯流排接線（含內部迴路）、遊戲節拍、各模組 |
+| `i2c_filter` | `i2c_filter.vhd` | I2C 輸入同步 + 濾波 |
+| `i2c_master` | `i2c_master.vhd` | 通用 master：多 master 時脈同步、仲裁、repeated START |
+| `i2c_slave` | `i2c_slave.vhd` | 通用 slave：暫存器介面、位址自動遞增、逾時放開 |
+| `i2c_sniffer` | `i2c_sniffer.vhd` | 被動監聽、解碼、波形記憶體（雙緩衝） |
+| `fm_masters` | `fm_masters.vhd` | M1 控制器、M2 記分橋、重試與統計 |
+| `fm_game` | `fm_game.vhd` | slave 0x42：遊戲規則 |
+| `fm_scoreboard` | `fm_scoreboard.vhd` | slave 0x43：記分板 |
+| `fm_phys` | `fm_phys.vhd` | 物理引擎 |
+| `fm_bcd` | `fm_bcd.vhd` | 分數轉十進位 |
+| `fm_spans` | `fm_spans.vhd` | 每條掃描線的圓區間 |
+| `fm_draw` | `fm_draw.vhd` | 像素管線、文字、波形 |
+| `fm_pkg` | `fm_pkg.vhd` | 尺寸、半徑 / 顏色 / 分數表、半寬表、字型、I2C 位址 |
+| `clk65` | `../Pong_HDMI/clk65.vhd` | 65 MHz MMCM |
+| `vga_timing`、`vga_pkg`、`delay_line` | `../VGA_Screen/` | 掃描時序、共用型別、延遲線 |
+| `hdmi_422`、`adv7511_cfg`、`adv7511_pkg` | `../VGA_Screen/hdmi/` | HDMI 輸出 |
+| testbench | `i2c_tb.vhd`、`fm_phys_tb.vhd`、`fm_frame_tb.vhd` | 見 README 第 6 節 |

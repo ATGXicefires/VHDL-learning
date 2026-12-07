@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" font-family="'Microsoft JhengHei','Noto Sans TC',sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+  </defs>
+  <text x="20" y="32" font-size="18" font-weight="bold" fill="#1f2937">fm_top / fm_core 階層：全部在 65 MHz 像素時脈上</text>
+
+  <rect x="20" y="55" width="920" height="490" rx="10" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="36" y="80" font-weight="bold" fill="#1f2937">fm_top</text>
+  <rect x="40" y="95" width="130" height="60" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="105" y="120" text-anchor="middle" font-weight="bold" fill="#1f2937">clk65</text>
+  <text x="105" y="140" text-anchor="middle" font-size="12" fill="#4b5563">100 → 65 MHz</text>
+  <rect x="40" y="170" width="130" height="60" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="105" y="195" text-anchor="middle" font-weight="bold" fill="#1f2937">JA2 I2C pad</text>
+  <text x="105" y="215" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">'0' / 'Z' + 讀回</text>
+  <rect x="790" y="95" width="130" height="60" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="855" y="120" text-anchor="middle" font-weight="bold" fill="#1f2937">hdmi_422</text>
+  <text x="855" y="140" text-anchor="middle" font-size="12" fill="#4b5563">RGB → YCbCr 4:2:2</text>
+  <rect x="790" y="170" width="130" height="60" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="855" y="195" text-anchor="middle" font-weight="bold" fill="#1f2937">adv7511_cfg</text>
+  <text x="855" y="215" text-anchor="middle" font-size="12" fill="#4b5563">另一條 I2C（AA18/Y16）</text>
+  <rect x="790" y="245" width="130" height="50" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="855" y="275" text-anchor="middle" font-weight="bold" fill="#1f2937">ODDR 時脈轉送</text>
+
+  <rect x="190" y="95" width="580" height="430" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="206" y="118" font-weight="bold" fill="#9a3412">fm_core</text>
+
+  <!-- 列 1 -->
+  <rect x="210" y="135" width="120" height="50" rx="8" fill="#ffffff" stroke="#9ca3af"/>
+  <text x="270" y="157" text-anchor="middle" font-weight="bold" fill="#1f2937">vga_timing</text>
+  <text x="270" y="175" text-anchor="middle" font-size="12" fill="#4b5563">x, y, frame_tick</text>
+  <rect x="350" y="135" width="190" height="50" rx="8" fill="#e0e7ff" stroke="#4f46e5"/>
+  <text x="445" y="157" text-anchor="middle" font-weight="bold" fill="#1f2937">fm_masters</text>
+  <text x="445" y="175" text-anchor="middle" font-size="12" fill="#4b5563">2 × i2c_master（M1、M2）</text>
+  <rect x="560" y="135" width="190" height="50" rx="8" fill="#fce7f3" stroke="#db2777"/>
+  <text x="655" y="157" text-anchor="middle" font-weight="bold" fill="#1f2937">i2c_sniffer</text>
+  <text x="655" y="175" text-anchor="middle" font-size="12" fill="#4b5563">波形 BRAM 2 × 1024</text>
+
+  <!-- 列 2 -->
+  <rect x="350" y="215" width="190" height="60" rx="8" fill="#d1fae5" stroke="#059669"/>
+  <text x="445" y="238" text-anchor="middle" font-weight="bold" fill="#1f2937">fm_game（slave 0x42）</text>
+  <text x="445" y="258" text-anchor="middle" font-size="12" fill="#4b5563">i2c_slave + 規則、分數</text>
+  <rect x="560" y="215" width="190" height="60" rx="8" fill="#d1fae5" stroke="#059669"/>
+  <text x="655" y="238" text-anchor="middle" font-weight="bold" fill="#1f2937">fm_scoreboard（0x43）</text>
+  <text x="655" y="258" text-anchor="middle" font-size="12" fill="#4b5563">i2c_slave + 4 個暫存器</text>
+  <rect x="210" y="215" width="120" height="60" rx="8" fill="#ffffff" stroke="#9ca3af"/>
+  <text x="270" y="238" text-anchor="middle" font-weight="bold" fill="#1f2937">輸入同步</text>
+  <text x="270" y="258" text-anchor="middle" font-size="12" fill="#4b5563">sw、btn 2 級 FF</text>
+
+  <!-- 列 3 -->
+  <rect x="350" y="305" width="190" height="60" rx="8" fill="#fef3c7" stroke="#d97706"/>
+  <text x="445" y="328" text-anchor="middle" font-weight="bold" fill="#1f2937">fm_phys</text>
+  <text x="445" y="348" text-anchor="middle" font-size="12" fill="#4b5563">24 顆 Verlet + 碰撞 + 合成</text>
+  <rect x="560" y="305" width="190" height="60" rx="8" fill="#ffffff" stroke="#9ca3af"/>
+  <text x="655" y="328" text-anchor="middle" font-weight="bold" fill="#1f2937">fm_bcd</text>
+  <text x="655" y="348" text-anchor="middle" font-size="12" fill="#4b5563">分數 → 5 位十進位</text>
+
+  <!-- 列 4 -->
+  <rect x="210" y="400" width="200" height="60" rx="8" fill="#ede9fe" stroke="#7c3aed"/>
+  <text x="310" y="423" text-anchor="middle" font-weight="bold" fill="#1f2937">fm_spans</text>
+  <text x="310" y="443" text-anchor="middle" font-size="12" fill="#4b5563">每條線先算 26 個圓的 [x0, x1]</text>
+  <rect x="440" y="400" width="200" height="60" rx="8" fill="#ede9fe" stroke="#7c3aed"/>
+  <text x="540" y="423" text-anchor="middle" font-weight="bold" fill="#1f2937">fm_draw</text>
+  <text x="540" y="443" text-anchor="middle" font-size="12" fill="#4b5563">4 級管線 → rgb</text>
+  <rect x="660" y="400" width="90" height="60" rx="8" fill="#ffffff" stroke="#9ca3af"/>
+  <text x="705" y="423" text-anchor="middle" font-weight="bold" fill="#1f2937">delay_line</text>
+  <text x="705" y="443" text-anchor="middle" font-size="12" fill="#4b5563">hs vs de +4</text>
+
+  <!-- 箭頭 -->
+  <line x1="445" y1="185" x2="445" y2="215" stroke="#4f46e5" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="452" y="205" font-size="11" fill="#4f46e5">I2C</text>
+  <line x1="540" y1="160" x2="560" y2="160" stroke="#db2777" stroke-width="1.5" marker-end="url(#arr)"/>
+  <polyline points="530,185 600,215" fill="none" stroke="#4f46e5" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="445" y1="275" x2="445" y2="305" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="452" y="295" font-size="11" fill="#4b5563">spawn / merge</text>
+  <line x1="655" y1="275" x2="655" y2="305" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="400" y1="365" x2="330" y2="400" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="300" y="385" font-size="11" fill="#4b5563">快照位置</text>
+  <line x1="410" y1="430" x2="440" y2="430" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="655" y1="365" x2="600" y2="400" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <polyline points="750,160 765,160 765,390 620,390 610,400" fill="none" stroke="#db2777" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+  <line x1="640" y1="430" x2="660" y2="430" stroke="#374151" stroke-width="1.5"/>
+  <line x1="750" y1="430" x2="790" y2="140" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="170" y1="200" x2="350" y2="160" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="210" y="485" font-size="12" fill="#4b5563">按鈕只會經 M1 走 I2C 進遊戲；SCORE / NEXT 只看記分板 0x43。</text>
+  <text x="210" y="505" font-size="12" fill="#4b5563">物理在 frame_tick 後算一步（約 6k CLK），位置在 frame_tick 時抄成快照，畫面不會撕裂。</text>
+</svg>

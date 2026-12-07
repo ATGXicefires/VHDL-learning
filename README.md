@@ -20,6 +20,7 @@ FPGA / VHDL 課程的作業與專案。
 | [LED_PingPong](project/LED_PingPong) | 用板上 8 顆 LED 做的雙人來回擊球小遊戲 | [架構圖](project/LED_PingPong/ARCHITECTURE.md) |
 | [LED_PingPong_Link](project/LED_PingPong_Link) | LED_PingPong 的雙板版：EGO-XZ7 和 ZedBoard 用一條訊號線 + GND 連成 16 格球道，兩塊燒同一個 bitstream | [架構圖](project/LED_PingPong_Link/ARCHITECTURE.md) |
 | [Pong_HDMI](project/Pong_HDMI) | 螢幕乒乓：經板上 HDMI 輸出 1024x768，2D 側視球桌與 3D 球桌兩種玩法 | [架構圖](project/Pong_HDMI/ARCHITECTURE.md) |
+| [Fruit_Merge_I2C](project/Fruit_Merge_I2C) | LAB 8 I2C：自寫的 I2C master / slave，單板 2 master + 2 slave（含仲裁）驅動合成水果小遊戲，螢幕下方畫出 I2C 波形 | [架構圖](project/Fruit_Merge_I2C/ARCHITECTURE.md) |
 | [Pin_Finder](project/Pin_Finder) | 實測排針腳位對應 PL package pin 的工具 bitstream（板子沒有公開電路圖） | [架構圖](project/Pin_Finder/ARCHITECTURE.md) |
 
 每個專案資料夾內都有 Vivado 專案檔（`.xpr`）、VHDL 原始碼、約束檔（`.xdc`）與 testbench；Vivado 產生的 build 目錄不放進庫裡，開專案後重新 synth / impl 即可。

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" font-family="'Microsoft JhengHei','Noto Sans TC',sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+  </defs>
+  <text x="20" y="32" font-size="18" font-weight="bold" fill="#1f2937">fm_phys 一個 step：一個 CLK 只處理 1 顆或 1 對，共用一組加法器 / 乘法器</text>
+  <g transform="translate(0,40)">
+
+  <g text-anchor="middle" fill="#1f2937">
+    <rect x="30" y="70" width="140" height="60" rx="8" fill="#fef3c7" stroke="#d97706"/>
+    <text x="100" y="95" font-weight="bold">SPAWN</text><text x="100" y="115" font-size="12" fill="#4b5563">放進第一個空位</text>
+    <rect x="200" y="70" width="170" height="60" rx="8" fill="#fef3c7" stroke="#d97706"/>
+    <text x="285" y="95" font-weight="bold">INT（24 顆）</text><text x="285" y="115" font-size="12" fill="#4b5563">Verlet：v = pos − old</text>
+    <rect x="400" y="70" width="150" height="60" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+    <text x="475" y="95" font-weight="bold">WALL（24 顆）</text><text x="475" y="115" font-size="12" fill="#4b5563">夾回箱子、地板摩擦</text>
+    <rect x="580" y="70" width="170" height="60" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+    <text x="665" y="95" font-weight="bold">配對（276 對）</text><text x="665" y="115" font-size="12" fill="#4b5563">i &lt; j 全部檢查一次</text>
+    <rect x="790" y="70" width="140" height="60" rx="8" fill="#e5e7eb" stroke="#6b7280"/>
+    <text x="860" y="95" font-weight="bold">IDLE</text><text x="860" y="115" font-size="12" fill="#4b5563">等下一個 step</text>
+  </g>
+  <g stroke="#374151" stroke-width="1.5" fill="none" marker-end="url(#arr)">
+    <line x1="170" y1="100" x2="200" y2="100"/>
+    <line x1="370" y1="100" x2="400" y2="100"/>
+    <line x1="550" y1="100" x2="580" y2="100"/>
+    <path d="M 665 70 C 665 40, 475 40, 475 70"/>
+    <path d="M 550 85 C 650 20, 840 20, 860 70"/>
+  </g>
+  <text x="560" y="40" font-size="12" fill="#4b5563">重複 ITER = 4 次</text>
+  <text x="760" y="30" font-size="12" fill="#4b5563">第 5 次 WALL 後結束</text>
+
+  <text x="30" y="175" font-weight="bold" fill="#1f2937">一對的流程（快速排除只要 4 拍，真的重疊才多花約 35 拍）</text>
+  <g text-anchor="middle" fill="#1f2937" font-size="13">
+    <rect x="30" y="195" width="130" height="58" rx="8" fill="#ffffff" stroke="#9ca3af"/><text x="95" y="218" font-weight="bold">PA</text><text x="95" y="238" font-size="12" fill="#4b5563">dx, dy, R = ri + rj</text>
+    <rect x="190" y="195" width="130" height="58" rx="8" fill="#ffffff" stroke="#9ca3af"/><text x="255" y="218" font-weight="bold">PB 快速排除</text><text x="255" y="238" font-size="12" fill="#4b5563">|dx| ≥ R 或 |dy| ≥ R</text>
+    <rect x="350" y="195" width="130" height="58" rx="8" fill="#ffffff" stroke="#9ca3af"/><text x="415" y="218" font-weight="bold">PC / PD</text><text x="415" y="238" font-size="12" fill="#4b5563">d² = dx² + dy² &lt; R² ?</text>
+    <rect x="510" y="195" width="150" height="58" rx="8" fill="#d1fae5" stroke="#059669"/><text x="585" y="218" font-weight="bold">同等級 → MERGE</text><text x="585" y="238" font-size="12" fill="#4b5563">中點、等級 +1、j 消失</text>
+    <rect x="510" y="275" width="150" height="58" rx="8" fill="#ede9fe" stroke="#7c3aed"/><text x="585" y="298" font-weight="bold">SQRT（13 拍）</text><text x="585" y="318" font-size="12" fill="#4b5563">d = √d²，逐位開根號</text>
+    <rect x="690" y="275" width="150" height="58" rx="8" fill="#ede9fe" stroke="#7c3aed"/><text x="765" y="298" font-weight="bold">DIV（12 拍）</text><text x="765" y="318" font-size="12" fill="#4b5563">q = |dx|·(R−d) / 2d</text>
+    <rect x="690" y="195" width="150" height="58" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="765" y="218" font-weight="bold">PUSH</text><text x="765" y="238" font-size="12" fill="#4b5563">i 退 q、j 進 q</text>
+  </g>
+  <g stroke="#374151" stroke-width="1.5" fill="none" marker-end="url(#arr)">
+    <line x1="160" y1="224" x2="190" y2="224"/>
+    <line x1="320" y1="224" x2="350" y2="224"/>
+    <line x1="480" y1="224" x2="510" y2="224"/>
+    <path d="M 450 253 C 460 290, 480 304, 510 304"/>
+    <line x1="660" y1="304" x2="690" y2="304"/>
+    <line x1="765" y1="275" x2="765" y2="253"/>
+  </g>
+  <text x="440" y="292" font-size="12" fill="#4b5563">不同等級</text>
+
+  <rect x="30" y="360" width="900" height="120" rx="8" fill="#f9fafb" stroke="#d1d5db"/>
+  <g font-size="13" fill="#1f2937">
+    <text x="46" y="385">• 位置用 Q4 定點（1/16 像素）、16 bit；速度不另外存，Verlet 用「這次位置 − 上次位置」當速度，推開只改位置，速度自然跟著變。</text>
+    <text x="46" y="408">• 推開時 old 也跟著移一半，推開量只有一半變成速度：堆疊比較穩，不會一直抖。</text>
+    <text x="46" y="431">• 阻尼 = 大小減 1/16 再減 1（往 0 截，正負對稱），小速度才會真的停下來；貼地每次 WALL 再減一次（滾動摩擦）。</text>
+    <text x="46" y="454">• 陣列讀出先存一拍（ci_* / cj_*）再算：24 選 1 的多工器很寬，拆開 65 MHz 才收得住時序。實測一步最多約 6k CLK，一個 frame 有 1M。</text>
+  </g>
+  </g>
+</svg>

@@ -9,6 +9,7 @@
 | `LED_PingPong_Link.bat` | `project/LED_PingPong_Link/link_top.bit`（兩塊板子都燒這個，各自在自己的電腦上燒） |
 | `Pin_Finder.bat` | `project/Pin_Finder/pin_finder.bit` |
 | `Pong_HDMI.bat` | `project/Pong_HDMI/.../pong_top.bit` |
+| `Fruit_Merge_I2C.bat` | `project/Fruit_Merge_I2C/.../fm_top.bit`（LAB 8 I2C） |
 | `VGA_Screen.bat` | `project/VGA_Screen/.../vga_top.bit` |
 | `HDMI_Screen.bat` | `project/VGA_Screen/hdmi/.../hdmi_top.bit` |
 
