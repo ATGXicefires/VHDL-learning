@@ -10,6 +10,9 @@
 --   主機: pingpong16 跑整個遊戲, 本板顯示 led_m, 把 led_s 送給從機
 --   從機: 把 BTND 送給主機, 顯示主機送來的 LED 圖樣
 --   斷線 (50 ms 沒收到有效框): 兩塊都顯示 LD4+LD3 / LD6+LD1 交替的等待圖樣, 遊戲凍結
+--   SW1 撥上 = 偵錯模式: LED 改顯示連線各關的狀態 (遊戲照常在背景跑), 每個事件亮 0.25 s
+--     LD7 主機  LD6 已連線  LD5 線目前是高電位  LD4 本板有在送框
+--     LD3 收到有效框  LD2 收滿一框  LD1 起始位確認  LD0 對方有把線拉低
 --
 --   規定: 1 個 process 只更動 1 個訊號
 ----------------------------------------------------------------------------------
@@ -25,6 +28,7 @@ entity link_top is
     Port ( CLK   : in    STD_LOGIC;
            RST   : in    STD_LOGIC;
            role  : in    STD_LOGIC;                                -- SW0: '1' = 主機
+           dbg_sw : in   STD_LOGIC;                                -- SW1: '1' = 偵錯模式
            btn_d : in    STD_LOGIC;
            led   : out   STD_LOGIC_VECTOR (7 downto 0);
            link  : inout STD_LOGIC);
@@ -51,15 +55,21 @@ architecture Behavioral of link_top is
                rx_data  : out STD_LOGIC_VECTOR (7 downto 0);
                link_ok  : out STD_LOGIC;
                line_in  : in  STD_LOGIC;
-               line_low : out STD_LOGIC);
+               line_low : out STD_LOGIC;
+               dbg      : out STD_LOGIC_VECTOR (5 downto 0));
     end component;
 
     constant WAIT_MAX : integer := CLK_FREQ / 4 - 1;
+    -- 框只有 20 us 寬, 要拉長到人眼看得到
+    constant HOLD_MAX : integer := CLK_FREQ / 4;
 
-    signal in_meta   : STD_LOGIC_VECTOR (1 downto 0);
-    signal in_sync   : STD_LOGIC_VECTOR (1 downto 0);             -- 1 = role, 0 = btn_d
+    type hold_array is array (4 downto 0) of STD_LOGIC_VECTOR (24 downto 0);
+
+    signal in_meta   : STD_LOGIC_VECTOR (2 downto 0);
+    signal in_sync   : STD_LOGIC_VECTOR (2 downto 0);             -- 2 = dbg_sw, 1 = role, 0 = btn_d
     signal master    : STD_LOGIC;
     signal btn_sync  : STD_LOGIC;
+    signal dbg_on    : STD_LOGIC;
 
     signal run       : STD_LOGIC;
     signal led_m     : STD_LOGIC_VECTOR (7 downto 0);
@@ -70,6 +80,9 @@ architecture Behavioral of link_top is
     signal link_ok   : STD_LOGIC;
     signal line_in   : STD_LOGIC;
     signal line_low  : STD_LOGIC;
+    signal dbg       : STD_LOGIC_VECTOR (5 downto 0);
+    signal hold_cnt  : hold_array;
+    signal dbg_v     : STD_LOGIC_VECTOR (7 downto 0);
 
     signal wait_cnt  : STD_LOGIC_VECTOR (25 downto 0);
     signal wait_ph   : STD_LOGIC;
@@ -80,16 +93,16 @@ begin
     sync_meta: process(CLK, RST)
         begin
             if RST = '0' then
-                in_meta <= "00";
+                in_meta <= "000";
             elsif CLK'event and CLK = '1' then
-                in_meta <= role & btn_d;
+                in_meta <= dbg_sw & role & btn_d;
             end if;
         end process;
 
     sync_reg: process(CLK, RST)
         begin
             if RST = '0' then
-                in_sync <= "00";
+                in_sync <= "000";
             elsif CLK'event and CLK = '1' then
                 in_sync <= in_meta;
             end if;
@@ -97,6 +110,7 @@ begin
 
     master   <= in_sync(1);
     btn_sync <= in_sync(0);
+    dbg_on   <= in_sync(2);
 
     -- 從機板上的 pingpong16 也在, 但 run = '0' 讓它停在開機狀態, 不會亂動
     run <= link_ok and master;
@@ -113,7 +127,7 @@ begin
         generic map ( BIT_CLKS => LINK_BIT )
         port map ( CLK => CLK, RST => RST, master => master,
                    tx_data => tx_data, rx_data => rx_data, link_ok => link_ok,
-                   line_in => line_in, line_low => line_low );
+                   line_in => line_in, line_low => line_low, dbg => dbg );
 
     -- 永遠不輸出 '1': 對方同時拉低也只是兩邊一起拉低, 不會短路
     link    <= '0' when line_low = '1' else 'Z';
@@ -147,12 +161,36 @@ begin
     -- 球只有 1 顆, 比分條一定貼著 LD7 / LD0 長, 遊戲中不會出現這兩種圖樣
     wait_v <= "01000010" when wait_ph = '1' else "00011000";
 
+    dbg_hold: process(CLK, RST)
+        begin
+            if RST = '0' then
+                hold_cnt <= (others => (others => '0'));
+            elsif CLK'event and CLK = '1' then
+                for i in 0 to 4 loop
+                    if dbg(i) = '1' then
+                        hold_cnt(i) <= conv_std_logic_vector(HOLD_MAX, 25);
+                    elsif hold_cnt(i) /= 0 then
+                        hold_cnt(i) <= hold_cnt(i) - '1';
+                    end if;
+                end loop;
+            end if;
+        end process;
+
+    dbg_v(7) <= master;
+    dbg_v(6) <= link_ok;
+    dbg_v(5) <= dbg(5);
+    dbg_led: for i in 0 to 4 generate
+        dbg_v(i) <= '1' when hold_cnt(i) /= 0 else '0';
+    end generate;
+
     led_out: process(CLK, RST)
         begin
             if RST = '0' then
                 led_r <= (others => '0');
             elsif CLK'event and CLK = '1' then
-                if link_ok = '0' then
+                if dbg_on = '1' then
+                    led_r <= dbg_v;
+                elsif link_ok = '0' then
                     led_r <= wait_v;
                 elsif master = '1' then
                     led_r <= led_m;

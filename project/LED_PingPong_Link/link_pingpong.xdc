@@ -13,6 +13,9 @@ set_property -dict {PACKAGE_PIN M15 IOSTANDARD LVCMOS25} [get_ports RST]
 ## SW0 = 主從 (撥上 = 主機, 撥下 = 從機); 兩塊要撥成不同
 set_property -dict {PACKAGE_PIN F22 IOSTANDARD LVCMOS25} [get_ports role]
 
+## SW1 = 偵錯模式 (撥上 = LED 顯示連線狀態)
+set_property -dict {PACKAGE_PIN G22 IOSTANDARD LVCMOS25} [get_ports dbg_sw]
+
 ## BTND = 本板玩家 (擊球 / 發球 / 開新局)
 set_property -dict {PACKAGE_PIN R16 IOSTANDARD LVCMOS25} [get_ports btn_d]
 
@@ -32,5 +35,5 @@ set_property -dict {PACKAGE_PIN U14 IOSTANDARD LVCMOS33} [get_ports {led[7]}]
 set_property -dict {PACKAGE_PIN Y11 IOSTANDARD LVCMOS33 PULLUP true DRIVE 4 SLEW SLOW} [get_ports link]
 
 ## 開關/按鈕/連線都是非同步輸入, 在程式裡用 2 級 FF 同步, 不需要做時序分析
-set_false_path -from [get_ports {RST role btn_d link}]
+set_false_path -from [get_ports {RST role dbg_sw btn_d link}]
 set_false_path -to [get_ports {led[*] link}]

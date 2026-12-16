@@ -26,6 +26,7 @@ architecture Behavioral of link_pingpong_tb is
         Port ( CLK   : in    STD_LOGIC;
                RST   : in    STD_LOGIC;
                role  : in    STD_LOGIC;
+               dbg_sw : in   STD_LOGIC;
                btn_d : in    STD_LOGIC;
                led   : out   STD_LOGIC_VECTOR (7 downto 0);
                link  : inout STD_LOGIC);
@@ -48,6 +49,8 @@ architecture Behavioral of link_pingpong_tb is
     signal RST_D : STD_LOGIC := '0';
     signal btn_a : STD_LOGIC := '0';
     signal btn_b : STD_LOGIC := '0';
+    signal dbg_a : STD_LOGIC := '0';
+    signal dbg_b : STD_LOGIC := '0';
     signal led_a : STD_LOGIC_VECTOR (7 downto 0);
     signal led_b : STD_LOGIC_VECTOR (7 downto 0);
     signal led_c : STD_LOGIC_VECTOR (7 downto 0);
@@ -74,17 +77,17 @@ begin
 
     uut_a: link_top
         generic map ( CLK_FREQ => FREQ, LINK_BIT => LBIT )
-        port map ( CLK => CLK, RST => RST, role => '1', btn_d => btn_a, led => led_a, link => wire );
+        port map ( CLK => CLK, RST => RST, role => '1', dbg_sw => dbg_a, btn_d => btn_a, led => led_a, link => wire );
     uut_b: link_top
         generic map ( CLK_FREQ => FREQ, LINK_BIT => LBIT )
-        port map ( CLK => CLK, RST => RST, role => '0', btn_d => btn_b, led => led_b, link => wire );
+        port map ( CLK => CLK, RST => RST, role => '0', dbg_sw => dbg_b, btn_d => btn_b, led => led_b, link => wire );
 
     uut_c: link_top
         generic map ( CLK_FREQ => FREQ, LINK_BIT => LBIT )
-        port map ( CLK => CLK, RST => RST, role => '1', btn_d => '0', led => led_c, link => wire2 );
+        port map ( CLK => CLK, RST => RST, role => '1', dbg_sw => '0', btn_d => '0', led => led_c, link => wire2 );
     uut_d: link_top
         generic map ( CLK_FREQ => FREQ, LINK_BIT => LBIT )
-        port map ( CLK => CLK, RST => RST_D, role => '1', btn_d => '0', led => led_d, link => wire2 );
+        port map ( CLK => CLK, RST => RST_D, role => '1', dbg_sw => '0', btn_d => '0', led => led_d, link => wire2 );
 
     -- done 後停掉時脈, 事件佇列清空模擬才會自己結束
     clk_process: process
@@ -255,6 +258,20 @@ begin
         check(led_b = "00000000", "new game: scores were not cleared on the slave");
         wait for SHOW;
         check(led_a = "00000001" or led_a = "00000000", "new game: serve state left without a press");
+
+        -- 偵錯模式: 連上時兩塊都該看到 已連線 / 有送 / 收到有效框 / 對方拉線,
+        -- 只有主機的 LD7 亮; 線平常是上拉的高電位, 一框只佔 1 ms 的 36%
+        dbg_a <= '1';
+        dbg_b <= '1';
+        wait for FRAME_T * 5;
+        check(led_a(7 downto 6) = "11" and led_a(4 downto 0) = "11111",
+              "debug: master does not show a healthy link");
+        check(led_b(7 downto 6) = "01" and led_b(4 downto 0) = "11111",
+              "debug: slave does not show a healthy link");
+        dbg_a <= '0';
+        dbg_b <= '0';
+        wait for FRAME_T;
+        check(led_a = "00000001" or led_a = "00000000", "debug off: master did not return to the game display");
 
         check(not line_bad, "a strong '1' / 'X' appeared on the link wire");
         check(not pair_bad, "two masters left the wait pattern (false link)");

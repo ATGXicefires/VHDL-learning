@@ -29,7 +29,10 @@ entity onewire_link is
            rx_data  : out STD_LOGIC_VECTOR (7 downto 0);          -- 斷線時清成 0
            link_ok  : out STD_LOGIC;
            line_in  : in  STD_LOGIC;
-           line_low : out STD_LOGIC);
+           line_low : out STD_LOGIC;
+           -- 偵錯用: 5 = 線目前的電位, 4 = 開始送一框, 3 = 收到有效框, 2 = 收滿一框,
+           --         1 = 起始位確認, 0 = 自己沒在送時線被拉低 (對方在動)
+           dbg      : out STD_LOGIC_VECTOR (5 downto 0));
 end onewire_link;
 
 architecture Behavioral of onewire_link is
@@ -69,6 +72,9 @@ architecture Behavioral of onewire_link is
 
     signal to_cnt    : STD_LOGIC_VECTOR (23 downto 0);
     signal timed_out : STD_LOGIC;
+
+    signal start_ok  : STD_LOGIC;
+    signal peer_low  : STD_LOGIC;
 begin
     -- 線來自另一塊板子, 和本板 CLK 完全無關
     sync_meta: process(CLK, RST)
@@ -257,6 +263,10 @@ begin
 
     timed_out <= '1' when to_cnt >= TIMEOUT else '0';
 
+    -- 偵錯: 分出「線上完全沒動靜」「有動靜但不是框」「框收滿但檢查不過」各是哪一關沒過
+    start_ok <= '1' when rx_samp = '1' and rx_left = FRAME_BITS and line_sync = '0' else '0';
+    peer_low <= '1' when tx_idle = '1' and low_r = '0' and line_sync = '0' else '0';
+
     -- 斷線時清掉: 從機的按鍵不會卡在「按著」, 接回來時才不會冒出一次假的按下
     rx_hold: process(CLK, RST)
         begin
@@ -275,4 +285,5 @@ begin
     rx_data  <= rx_r;
     link_ok  <= not timed_out;
     line_low <= low_r;
+    dbg      <= line_sync & tx_go & rx_valid & rx_fin & start_ok & peer_low;
 end Behavioral;
