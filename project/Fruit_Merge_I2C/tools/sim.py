@@ -4,6 +4,7 @@ Usage (from the project root):
     python tools/sim.py compile
     python tools/sim.py i2c                         self-checking i2c_tb (2 masters + 2 slaves)
     python tools/sim.py phys                        self-checking fm_phys_tb (gravity, walls, merge)
+    python tools/sim.py bus                         self-checking fm_bus_tb (M1/M2/M3 + stand-ins for the PS I2C)
     python tools/sim.py frame <name> [GENERIC=value ...]
     python tools/sim.py presets [name ...]
 
@@ -44,6 +45,8 @@ OPTIONAL = [
     ROOT / "fm_spans.vhd",
     ROOT / "fm_draw.vhd",
     ROOT / "fm_core.vhd",
+    ROOT / "ps_slave_model.vhd",
+    ROOT / "fm_bus_tb.vhd",
     ROOT / "fm_phys_tb.vhd",
     ROOT / "fm_frame_tb.vhd",
 ]
@@ -60,6 +63,8 @@ PRESETS = {
     "stagger": dict(PRELOAD="true", TICKS=24, SKIP=3, SW=4),
     # 沒接跳線: 兩個 master 都收不到 ACK
     "nojumper": dict(JUMPER="false", SKIP=2),
+    # PS 那組杜邦線沒接 (或 PS 程式沒在跑): M3 收不到 ACK, 遊戲照常
+    "nops": dict(PS="false", SKIP=2),
     # 沒接跳線但開 SW3 內部迴路: 照常運作
     "loop": dict(JUMPER="false", SW=8, SKIP=2),
 }
@@ -135,6 +140,8 @@ def main():
         run_selfcheck("i2c_tb", args)
     elif command == "phys":
         run_selfcheck("fm_phys_tb", args)
+    elif command == "bus":
+        run_selfcheck("fm_bus_tb", args)
     elif command == "frame":
         generics = dict(PRESETS.get(sys.argv[2], {}))
         generics.update(arg.split("=", 1) for arg in sys.argv[3:])

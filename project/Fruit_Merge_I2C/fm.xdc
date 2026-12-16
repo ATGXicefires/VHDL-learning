@@ -10,12 +10,13 @@ create_clock -period 10.000 -name sys_clk [get_ports CLK]
 ## SW7 = RST (撥上 = 運作, 撥下 = 重置)
 set_property -dict {PACKAGE_PIN M15 IOSTANDARD LVCMOS25} [get_ports RST]
 
-## SW0 波形凍結, SW1 只抓仲裁, SW2 M2 錯開, SW3 內部迴路, SW4 LED 頁
+## SW0 波形凍結, SW1 只抓仲裁, SW2 M2 錯開, SW3 內部迴路, SW4 LED 狀態頁, SW5 LED 顯示 PS 回的值 (H18 取自 ../VGA_Screen/vga_screen.xdc)
 set_property -dict {PACKAGE_PIN F22 IOSTANDARD LVCMOS25} [get_ports {sw[0]}]
 set_property -dict {PACKAGE_PIN G22 IOSTANDARD LVCMOS25} [get_ports {sw[1]}]
 set_property -dict {PACKAGE_PIN H22 IOSTANDARD LVCMOS25} [get_ports {sw[2]}]
 set_property -dict {PACKAGE_PIN F21 IOSTANDARD LVCMOS25} [get_ports {sw[3]}]
 set_property -dict {PACKAGE_PIN H19 IOSTANDARD LVCMOS25} [get_ports {sw[4]}]
+set_property -dict {PACKAGE_PIN H18 IOSTANDARD LVCMOS25} [get_ports {sw[5]}]
 
 ## 按鈕 (按下 = 1)
 set_property -dict {PACKAGE_PIN P16 IOSTANDARD LVCMOS25} [get_ports btn_c]
@@ -46,6 +47,11 @@ set_property -dict {PACKAGE_PIN Y10 IOSTANDARD LVCMOS33 PULLUP true DRIVE 4 SLEW
 set_property -dict {PACKAGE_PIN AB6 IOSTANDARD LVCMOS33 PULLUP true} [get_ports i2c_sscl]
 set_property -dict {PACKAGE_PIN AB4 IOSTANDARD LVCMOS33 PULLUP true DRIVE 4 SLEW SLOW} [get_ports i2c_ssda]
 
+## Zynq PS 的硬體 I2C (I2C0 master + I2C1 slave, EMIO, 在 fm_top 併成同一組腳位): JA2-26 = SCL (AB7), JA2-28 = SDA (W6)
+##   用杜邦線接 26-19、28-21 才接上 LAB 8 的匯流排; 地線用 JA2-30
+set_property -dict {PACKAGE_PIN AB7 IOSTANDARD LVCMOS33 PULLUP true DRIVE 4 SLEW SLOW} [get_ports ps_scl]
+set_property -dict {PACKAGE_PIN W6  IOSTANDARD LVCMOS33 PULLUP true DRIVE 4 SLEW SLOW} [get_ports ps_sda]
+
 ## 開關/按鈕/I2C 都是非同步輸入, 在程式裡用 2 級 FF 同步 (I2C 再加濾波), 不需要做時序分析; LED 只是給人看的
-set_false_path -from [get_ports {RST sw[*] btn_* i2c_*}]
-set_false_path -to [get_ports {led[*] i2c_mscl i2c_msda i2c_ssda}]
+set_false_path -from [get_ports {RST sw[*] btn_* i2c_* ps_scl ps_sda}]
+set_false_path -to [get_ports {led[*] i2c_mscl i2c_msda i2c_ssda ps_scl ps_sda}]

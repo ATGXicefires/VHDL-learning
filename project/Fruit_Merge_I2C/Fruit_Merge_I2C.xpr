@@ -7,7 +7,7 @@
 <Project Product="Vivado" Version="7" Minor="72" Path="D:/University learning data/FPGA/VHDL/project/Fruit_Merge_I2C/Fruit_Merge_I2C.xpr">
   <DefaultLaunch Dir="$PRUNDIR"/>
   <Configuration>
-    <Option Name="Id" Val="5463df866b9642c19792a348eb8afb08"/>
+    <Option Name="Id" Val="4d8196fa54e9488dad452975eb04451c"/>
     <Option Name="Part" Val="xc7z020clg484-1"/>
     <Option Name="CompiledLibDir" Val="$PCACHEDIR/compile_simlib"/>
     <Option Name="CompiledLibDirXSim" Val=""/>
@@ -77,6 +77,13 @@
   <FileSets Version="1" Minor="32">
     <FileSet Name="sources_1" Type="DesignSrcs" RelSrcDir="$PSRCDIR/sources_1" RelGenDir="$PGENDIR/sources_1">
       <Filter Type="Srcs"/>
+      <File Path="$PSRCDIR/sources_1/bd/ps_bd/ps_bd.bd">
+        <FileInfo>
+          <Attr Name="UsedIn" Val="synthesis"/>
+          <Attr Name="UsedIn" Val="implementation"/>
+          <Attr Name="UsedIn" Val="simulation"/>
+        </FileInfo>
+      </File>
       <File Path="$PPRDIR/../VGA_Screen/hdmi/adv7511_pkg.vhd">
         <FileInfo>
           <Attr Name="UsedIn" Val="synthesis"/>

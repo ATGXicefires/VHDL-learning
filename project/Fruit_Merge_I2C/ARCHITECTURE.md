@@ -1,6 +1,8 @@
 # Fruit_Merge_I2C 架構
 
-LAB 8 的 I2C 實驗。匯流排上有 2 個 master、2 個 slave，同一塊板子上用 JA2 的 4 支腳加 2 條杜邦線連成一條真正的 open-drain 匯流排；遊戲（合成水果）、記分板、螢幕上的波形都是這條匯流排的使用者。
+LAB 8 的 I2C 實驗。匯流排上有自己寫的 3 個 master、2 個 slave，同一塊板子上用 JA2 的腳位加杜邦線連成一條真正的 open-drain 匯流排；遊戲（合成水果）、記分板、螢幕上的波形都是這條匯流排的使用者。
+
+為了證明這真的是標準 I2C，匯流排上還接了 **Zynq PS 的兩個硬體 I2C 控制器**（Xilinx 做在晶片裡的 Cadence IP，不是自己寫的）當第三方裁判，見第 2.1 節。
 
 `fm_top` 只負責時脈、腳位和 HDMI 輸出。HDMI 部分直接沿用 Pong_HDMI / VGA_Screen 上板驗證過的模組，ADV7511 的設定走的是另一條 I2C，和 LAB 8 的匯流排無關。其餘全部在 `fm_core`，整個設計只有一個 65 MHz 像素時脈域。操作、接線、規則見 [README.md](README.md)。
 
@@ -25,6 +27,27 @@ LAB 8 的 I2C 實驗。匯流排上有 2 個 master、2 個 slave，同一塊板
 - **所有人讀的都是腳位**：master 送 1（放開）時，讀回來的是匯流排上真正的值，所以能發現別人在拉低（仲裁）、別人還拉著 SCL（時脈同步）。
 - **SW3 內部迴路**：把另一側的拉低也併進來（`s_sda_in = s_sda_i and not (loop and m_sda_low)` 等）。有接線時打開也不會衝突，因為全部都是 wired-AND。
 - **slave 不推 SCL**：暫存器都是現成的值，不需要 clock stretching，slave 側的 SCL 只當輸入。master 還是支援 stretching（`hold`），也是時脈同步需要的。
+
+### 2.1 第三方裁判：Zynq PS 的硬體 I2C
+
+![PS 當裁判](docs/ps_referee.svg)
+
+自己寫的 master 只和自己寫的 slave 講話時，從外面看無法判定線上跑的是不是 I2C，任何自創協定都能做出一樣的效果。所以另外找一個**照 I2C 規格做、但不是自己寫的**對象：同一顆 XC7Z020 的 PS 裡有兩個硬體 I2C 控制器。
+
+- **I2C0 當 master，驗證自己的 slave**：每秒讀 0x42 的 ID（`A5`）和分數、0x43 的 ID（`5C`），印到終端機。電腦鍵盤的按鍵寫進 0x42 的 `0x01`（遠端指令），水果真的會動。
+- **I2C1 當 slave 0x50，驗證自己的 master**：新增的 M3 每個 frame 把 M2 讀到的 4 byte 寫給它，再讀回 1 byte。回的值由老師在終端機打，FPGA 事先不可能知道。撥 SW5，LED 就顯示這個值。
+- **接線**：兩個控制器走 EMIO 進 PL，在 `fm_top` 依 `_T` / `_O` 併成同一組 open-drain 腳位 JA2-26 / 28，再用杜邦線接到 19 / 21。PS 不經過 SW3 的內部迴路，一定要靠實體的線；拔掉線，終端機會立刻報 NACK。
+- **block design 只放 `processing_system7`**：I2C0 / I2C1 走 EMIO，UART1 給終端機，不用 AXI、不用 FCLK，PL 仍然只用自己的時脈。`fm_top` 直接實例化 `ps_bd`，不用 wrapper：wrapper 會替每個 I2C 自動放 IOBUF，兩個控制器就沒辦法併到同一組腳位。
+- **M3 的寫和讀分成兩筆交易**（中間有 STOP）：PS 那邊靠 STOP（COMP 中斷）分辨一筆寫入結束。M3 在 frame 的 1/4 處才出發，平常不和 M1 / M2 撞，但和 PS 自己的 master 仍然可能真的仲裁。
+- **0x50 的 NACK 不算遊戲錯誤**：PS 程式沒在跑、PS 的線沒接時，只有 `m3_nack` 亮，螢幕顯示 `PS SLAVE 50 NO ACK`；遊戲和 `NACK` 計數照常。
+- **遠端指令另開 0x01**：M1 每個 frame 都會把 0x00 蓋成實體按鈕，PS 寫進 0x00 的值撐不到下一個 tick。0x01 寫一次就當作「按住 `RHOLD` 個 tick」，和實體按鈕 OR 起來；鍵盤按住不放時會一直重送，游標就連續移動。
+- **PS 程式（`ps_app/main.c`，bare metal）**：
+  - 不用 Vitis 的 BSP：這套 Vitis 缺 Zynq-7000 支援檔，建不出 platform。改成自己的 `startup.S`（切 SVC mode、設堆疊、清 `.bss`）和 `lscript.ld`（整個程式放在 OCM，不用 DDR），用 Arm 的 `arm-none-eabi-gcc` 直接編（`tools/build_ps.py`）。MMU、cache、FPU 都不開，所以要加 `-mno-unaligned-access` 和 soft float。
+  - 暫存器的用法照 Zynq TRM 和 Xilinx `XIicPs` 驅動的流程：寫位址暫存器就開始送；repeated START 靠 `HOLD`；讀之前設 `TRANS_SIZE`，硬體自己在最後一個 byte 回 NACK。
+  - I2C0 = master：仲裁輸了（ISR 的 `ARB_LOST`）就清掉 HOLD 和 FIFO，等匯流排空閒再重試。
+  - I2C1 = slave：不用中斷，主迴圈和 I2C0 的每個等待迴圈都呼叫 `slave_service()`。被讀時控制器會拉住 SCL 等資料，幾 µs 內就補上。讀寫方向看 SR 的 `RXRW`，流程同 Linux `i2c-cadence` 的 slave 模式。
+  - CR 的 `NEA` 一定要設成 1（7 bit 位址），不然 slave 會等 10 bit 位址，永遠不理 0x50。
+  - 模擬時用 `ps_slave_model.vhd` 代替 I2C1（連被讀時拉住 SCL 都學），`fm_bus_tb` 再用一個 `i2c_master` 代替 I2C0。
 
 ## 3. i2c_master
 
@@ -111,14 +134,16 @@ LAB 8 的 I2C 實驗。匯流排上有 2 個 master、2 個 slave，同一塊板
 
 | 模組 | 檔案 | 角色 |
 |---|---|---|
-| `fm_top` | `fm_top.vhd` | 頂層：MMCM、JA2 I2C 腳位、HDMI、LED 頁 |
+| `fm_top` | `fm_top.vhd` | 頂層：MMCM、JA2 I2C 腳位、PS（`ps_bd`）的 EMIO I2C、HDMI、LED 頁 |
+| `ps_bd` | `tools/create_project.tcl` 產生 | block design，只有 Zynq PS |
+| PS 程式 | `ps_app/main.c` | I2C0 master、I2C1 slave 0x50、終端機 |
 | `fm_core` | `fm_core.vhd` | 65 MHz 核心：匯流排接線（含內部迴路）、遊戲節拍、各模組 |
 | `i2c_filter` | `i2c_filter.vhd` | I2C 輸入同步 + 濾波 |
 | `i2c_master` | `i2c_master.vhd` | 通用 master：多 master 時脈同步、仲裁、repeated START |
 | `i2c_slave` | `i2c_slave.vhd` | 通用 slave：暫存器介面、位址自動遞增、逾時放開 |
 | `i2c_sniffer` | `i2c_sniffer.vhd` | 被動監聽、解碼、波形記憶體（雙緩衝） |
-| `fm_masters` | `fm_masters.vhd` | M1 控制器、M2 記分橋、重試與統計 |
-| `fm_game` | `fm_game.vhd` | slave 0x42：遊戲規則 |
+| `fm_masters` | `fm_masters.vhd` | M1 控制器、M2 記分橋、M3 PS 橋、重試與統計 |
+| `fm_game` | `fm_game.vhd` | slave 0x42：遊戲規則、遠端指令 |
 | `fm_scoreboard` | `fm_scoreboard.vhd` | slave 0x43：記分板 |
 | `fm_phys` | `fm_phys.vhd` | 物理引擎 |
 | `fm_bcd` | `fm_bcd.vhd` | 分數轉十進位 |
@@ -128,4 +153,5 @@ LAB 8 的 I2C 實驗。匯流排上有 2 個 master、2 個 slave，同一塊板
 | `clk65` | `../Pong_HDMI/clk65.vhd` | 65 MHz MMCM |
 | `vga_timing`、`vga_pkg`、`delay_line` | `../VGA_Screen/` | 掃描時序、共用型別、延遲線 |
 | `hdmi_422`、`adv7511_cfg`、`adv7511_pkg` | `../VGA_Screen/hdmi/` | HDMI 輸出 |
-| testbench | `i2c_tb.vhd`、`fm_phys_tb.vhd`、`fm_frame_tb.vhd` | 見 README 第 6 節 |
+| testbench | `i2c_tb.vhd`、`fm_bus_tb.vhd`、`fm_phys_tb.vhd`、`fm_frame_tb.vhd` | 見 README 第 7 節 |
+| PS I2C1 的替身 | `ps_slave_model.vhd` | 只用在模擬 |

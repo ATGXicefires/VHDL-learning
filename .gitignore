@@ -22,3 +22,9 @@ project/Pin_Finder/out/
 /first_class/
 /code.txt
 /*.zip
+
+# Fruit_Merge_I2C 的 PS: block design 由 tools/create_project.tcl 重建, 其餘是建置輸出
+project/Fruit_Merge_I2C/Fruit_Merge_I2C.srcs/
+project/Fruit_Merge_I2C/fm_top.xsa
+project/Fruit_Merge_I2C/ps_app/ps_app.elf
+project/Fruit_Merge_I2C/ps_app/ps7_init.tcl

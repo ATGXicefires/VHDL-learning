@@ -3,9 +3,13 @@
 -- Description: I2C slave 0x42 = 遊戲引擎: 收按鈕、管遊戲規則, 物理交給 fm_phys
 --   暫存器 (見 fm_pkg):
 --     寫 0x00 = 按鈕 (bit 0 C 放下, 1 U 重開, 3 L, 4 R); 控制器 (master M1) 每個 frame 寫一次
+--     寫 0x01 = 遠端指令 (bit 同按鈕), 給 Zynq PS 的硬體 I2C master (電腦鍵盤) 用; 讀 0x01 = 最後一個指令
 --     讀 0x10 / 0x11 = 分數高 / 低, 0x12 = {結束, 警戒, 箱子滿, 0, 最高等級}, 0x13 = {目前等級, 下一顆等級}
 --     讀 0x1F = 0xA5 (裝置 ID)
 --   按鈕只在 tick (每 frame) 看一次: 機械彈跳比一個 frame 短, 自然被濾掉; 按下 = 上一個 tick 沒按、這次有按
+--   遠端指令不能寫進 0x00: M1 每個 frame 都會把 0x00 蓋成實體按鈕, PS 寫的值撐不到下一個 tick;
+--     所以另開 0x01, 寫一次就當作「按住 RHOLD 個 tick」, 和實體按鈕 OR 起來;
+--     電腦鍵盤按住不放時會一直重送, RHOLD 比重送間隔長, 游標就會連續移動
 --   BTN_TOUT 個 frame 都沒收到按鈕 (線拔掉、master 一直 NACK), 就當作全部放開,
 --     不然拔線那一刻剛好按著左, 游標會一直往左跑
 --   規則: L / R 移動游標 (不讓游標上的那顆超出箱子), C 放下 (之後冷卻 COOL 個 frame),
@@ -26,7 +30,8 @@ entity fm_game is
               BTN_TOUT : integer := 8;
               COOL     : integer := 24;
               OVER_T   : integer := 120;
-              MOVE     : integer := 4 );
+              MOVE     : integer := 4;
+              RHOLD    : integer := 6 );
     Port ( CLK      : in  STD_LOGIC;
            RST      : in  STD_LOGIC;
            tick     : in  STD_LOGIC;
@@ -50,7 +55,8 @@ entity fm_game is
            warn     : out STD_LOGIC;
            score    : out unsigned (15 downto 0);
            best_lv  : out unsigned (3 downto 0);
-           btn      : out STD_LOGIC_VECTOR (7 downto 0));
+           btn      : out STD_LOGIC_VECTOR (7 downto 0);
+           remote_n : out unsigned (7 downto 0));
 end fm_game;
 
 architecture Behavioral of fm_game is
@@ -69,6 +75,12 @@ architecture Behavioral of fm_game is
     signal btn_r      : STD_LOGIC_VECTOR (7 downto 0);
     signal btn_age    : integer range 0 to BTN_TOUT;
     signal btn_now    : STD_LOGIC_VECTOR (7 downto 0);
+    signal rem_r      : STD_LOGIC_VECTOR (7 downto 0);
+    signal rem_age    : integer range 0 to RHOLD;
+    signal rem_cnt    : unsigned (7 downto 0);
+    signal rem_wr     : STD_LOGIC;
+    signal btn_hw     : STD_LOGIC_VECTOR (7 downto 0);
+    signal rem_now    : STD_LOGIC_VECTOR (7 downto 0);
     signal btn_prev   : STD_LOGIC_VECTOR (7 downto 0);
     signal press_c    : STD_LOGIC;
     signal press_u    : STD_LOGIC;
@@ -109,6 +121,7 @@ begin
                    sel     => sel );
 
     rd_data <= btn_r                                          when unsigned(rd_reg) = REG_BTN else
+               rem_r                                          when unsigned(rd_reg) = REG_REMOTE else
                STD_LOGIC_VECTOR(score_r(15 downto 8))         when unsigned(rd_reg) = REG_SCORE else
                STD_LOGIC_VECTOR(score_r(7 downto 0))          when unsigned(rd_reg) = REG_SCORE + 1 else
                over_r & warn_r & full & '0' & STD_LOGIC_VECTOR(max_r)
@@ -142,7 +155,48 @@ begin
             end if;
         end process;
 
-    btn_now <= btn_r when btn_age /= BTN_TOUT else (others => '0');
+    ---------------------------------------------------------------- 遠端指令 (PS 的硬體 I2C master)
+    rem_wr <= '1' when wr_en = '1' and unsigned(wr_reg) = REG_REMOTE else '0';
+
+    rem_reg: process(CLK, RST)
+        begin
+            if RST = '0' then
+                rem_r <= (others => '0');
+            elsif CLK'event and CLK = '1' then
+                if rem_wr = '1' then
+                    rem_r <= wr_data;
+                end if;
+            end if;
+        end process;
+
+    rem_age_ctr: process(CLK, RST)
+        begin
+            if RST = '0' then
+                rem_age <= 0;
+            elsif CLK'event and CLK = '1' then
+                if rem_wr = '1' then
+                    rem_age <= RHOLD;
+                elsif tick = '1' and rem_age /= 0 then
+                    rem_age <= rem_age - 1;
+                end if;
+            end if;
+        end process;
+
+    -- 收到幾個遠端指令 (畫面顯示, 證明 PS 的寫入真的進到這個 slave)
+    rem_ctr: process(CLK, RST)
+        begin
+            if RST = '0' then
+                rem_cnt <= (others => '0');
+            elsif CLK'event and CLK = '1' then
+                if rem_wr = '1' then
+                    rem_cnt <= rem_cnt + 1;
+                end if;
+            end if;
+        end process;
+
+    btn_hw  <= btn_r when btn_age /= BTN_TOUT else (others => '0');
+    rem_now <= rem_r when rem_age /= 0 else (others => '0');
+    btn_now <= btn_hw or rem_now;
 
     btn_prev_reg: process(CLK, RST)
         begin
@@ -361,4 +415,5 @@ begin
     score    <= score_r;
     best_lv  <= max_r;
     btn      <= btn_now;
+    remote_n <= rem_cnt;
 end Behavioral;

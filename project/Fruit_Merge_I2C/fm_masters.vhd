@@ -1,15 +1,24 @@
 ----------------------------------------------------------------------------------
 -- Module Name: fm_masters - Behavioral
--- Description: 匯流排上的兩個 master 和它們每個 frame 的工作
+-- Description: 匯流排上的三個 master 和它們每個 frame 的工作
 --   M1 控制器: 每個 frame 寫遊戲 slave   W 0x42 [0x00][按鈕]
 --   M2 記分橋: 每個 frame 讀遊戲 slave   W 0x42 [0x10] Sr R 0x42 -> 4 byte (分數高/低、狀態、等級)
 --              讀到後寫記分板 slave      W 0x43 [0x00][4 byte]
 --   兩個 master 同一個 frame_tick 出發, 同一拍送出 START, 位址 byte 都是 0x42+W 完全一樣,
 --     第 2 個 byte 0x00 / 0x10 到 bit 4 才不同: M1 送 0、M2 送 1 -> M2 發現自己輸了, 放開匯流排,
 --     等 M1 的 STOP 之後重來; 所以每個 frame 都有一次真正的仲裁可以看 (示波器 / 螢幕下方的波形)
+--   M3 PS 橋: 對象是 Zynq PS 的硬體 I2C1 (slave 0x50, Xilinx 做在矽晶片上的控制器, 不是自己寫的)
+--              W 0x50 [分數高][分數低][狀態][等級] (M2 讀到的那 4 byte, 沒有暫存器位址 byte)
+--              STOP 後再 R 0x50 -> 1 byte = 老師在電腦終端機打的值 (ps_val)
+--              寫和讀分成兩筆交易 (中間有 STOP): PS 那邊用 STOP (COMP 中斷) 分辨一筆寫入結束,
+--              不用處理 repeated START 時 FIFO 裡還沒取走的資料
+--              frame 的 1/4 處才出發 (QDLY), 平常不和 M1 / M2 撞; 和 PS 自己的 master 仍可能真的仲裁
+--              0x50 NACK (PS 程式沒在跑、PS 那組杜邦線沒接) 只記在 m3_nack, 不算進 nack_cnt,
+--              遊戲本身不受影響
 --   stagger (SW2): M2 晚 HALF 個 CLK (約半個 frame) 才出發, 兩邊不會撞在一起, 當對照組
 --   lost -> 馬上再 go (master 自己會等匯流排空閒); nack -> 這個 frame 放棄, 計數, 下個 frame 再來
---   計數 (16 bit, 會繞回): M1 成功、M2 成功 (寫完記分板才算)、仲裁輸幾次、NACK 幾次
+--   計數 (16 bit, 會繞回): M1 成功、M2 成功 (寫完記分板才算)、M3 成功 (讀回 ps_val 才算)、
+--     仲裁輸幾次 (三個 master 合計)、NACK 幾次 (只算 M1 / M2)
 --   lost_ev: 任一個 master 剛輸掉仲裁的那一拍 (給波形擷取標紅線)
 --
 --   規定: 1 個 process 只更動 1 個訊號
@@ -38,8 +47,11 @@ entity fm_masters is
            m2_ok    : out unsigned (15 downto 0);
            lost_cnt : out unsigned (15 downto 0);
            nack_cnt : out unsigned (15 downto 0);
+           m3_ok    : out unsigned (15 downto 0);
            m1_nack  : out STD_LOGIC;
            m2_nack  : out STD_LOGIC;
+           m3_nack  : out STD_LOGIC;
+           ps_val   : out STD_LOGIC_VECTOR (7 downto 0);
            lost_ev  : out STD_LOGIC);
 end fm_masters;
 
@@ -48,6 +60,8 @@ architecture Behavioral of fm_masters is
     constant SCORE_A : STD_LOGIC_VECTOR (6 downto 0) := STD_LOGIC_VECTOR(to_unsigned(SCORE_ADDR, 7));
     constant BTN_R8  : STD_LOGIC_VECTOR (7 downto 0) := STD_LOGIC_VECTOR(to_unsigned(REG_BTN, 8));
     constant SCO_R8  : STD_LOGIC_VECTOR (7 downto 0) := STD_LOGIC_VECTOR(to_unsigned(REG_SCORE, 8));
+    constant PS_A    : STD_LOGIC_VECTOR (6 downto 0) := STD_LOGIC_VECTOR(to_unsigned(PS_ADDR, 7));
+    constant QDLY    : integer := HALF / 2;
     constant LEN0    : unsigned (2 downto 0) := "000";
     constant LEN2    : unsigned (2 downto 0) := "010";
 
@@ -73,10 +87,25 @@ architecture Behavioral of fm_masters is
     signal wdata2             : STD_LOGIC_VECTOR (39 downto 0);
     signal copy               : STD_LOGIC_VECTOR (31 downto 0);         -- 讀到的 4 byte
 
+    -- M3
+    signal go3, busy3, done3  : STD_LOGIC;
+    signal nack3, lost3       : STD_LOGIC;
+    signal lost3_d            : STD_LOGIC;
+    signal rdata3             : STD_LOGIC_VECTOR (31 downto 0);
+    signal scl3, sda3         : STD_LOGIC;
+    signal dly3               : integer range 0 to QDLY;
+    signal s3_0, s3_1, retry3 : STD_LOGIC;
+    signal job3, sel3         : STD_LOGIC;                              -- 0 = 寫 0x50, 1 = 讀 0x50
+    signal wlen3, rlen3       : unsigned (2 downto 0);
+    signal wdata3             : STD_LOGIC_VECTOR (39 downto 0);
+    signal val_r              : STD_LOGIC_VECTOR (7 downto 0);
+
     signal ok1_r, ok2_r       : unsigned (15 downto 0);
+    signal ok3_r              : unsigned (15 downto 0);
     signal lost_r, nack_r     : unsigned (15 downto 0);
-    signal n1_r, n2_r         : STD_LOGIC;
-    signal ev1, ev2           : STD_LOGIC;
+    signal n1_r, n2_r, n3_r   : STD_LOGIC;
+    signal ev1, ev2, ev3      : STD_LOGIC;
+    signal nev                : unsigned (1 downto 0);
 begin
     ---------------------------------------------------------------- M1 控制器
     wdata1 <= BTN_R8 & btn & x"000000";
@@ -173,9 +202,76 @@ begin
                    scl_low => scl2,
                    sda_low => sda2 );
 
+    ---------------------------------------------------------------- M3 PS 橋
+    -- frame_tick 後 QDLY 個 CLK 才出發; 和 SW2 無關
+    dly3_ctr: process(CLK, RST)
+        begin
+            if RST = '0' then
+                dly3 <= 0;
+            elsif CLK'event and CLK = '1' then
+                if tick = '1' then
+                    dly3 <= QDLY;
+                elsif dly3 /= 0 then
+                    dly3 <= dly3 - 1;
+                end if;
+            end if;
+        end process;
+
+    s3_0   <= '1' when dly3 = 1 and busy3 = '0' else '0';
+    s3_1   <= done3 and not lost3 and not nack3 and not job3;
+    retry3 <= done3 and lost3;
+    go3    <= s3_0 or s3_1 or retry3;
+    sel3   <= '1' when s3_1 = '1' or (retry3 = '1' and job3 = '1') else '0';
+
+    job3_reg: process(CLK, RST)
+        begin
+            if RST = '0' then
+                job3 <= '0';
+            elsif CLK'event and CLK = '1' then
+                if go3 = '1' then
+                    job3 <= sel3;
+                end if;
+            end if;
+        end process;
+
+    -- 寫: 4 byte 都是資料 (PS 那邊沒有暫存器位址的概念); 讀: 只讀 1 byte
+    wlen3  <= to_unsigned(0, 3) when sel3 = '1' else to_unsigned(4, 3);
+    rlen3  <= to_unsigned(1, 3) when sel3 = '1' else to_unsigned(0, 3);
+    wdata3 <= copy & x"00";
+
+    m3: entity work.i2c_master
+        generic map ( QUARTER => QUARTER, FILT => FILT, TOUT => TOUT )
+        port map ( CLK     => CLK,
+                   RST     => RST,
+                   go      => go3,
+                   addr    => PS_A,
+                   wlen    => wlen3,
+                   wdata   => wdata3,
+                   rlen    => rlen3,
+                   busy    => busy3,
+                   done    => done3,
+                   nack    => nack3,
+                   lost    => lost3,
+                   rdata   => rdata3,
+                   scl_in  => scl_in,
+                   sda_in  => sda_in,
+                   scl_low => scl3,
+                   sda_low => sda3 );
+
+    val_reg: process(CLK, RST)
+        begin
+            if RST = '0' then
+                val_r <= (others => '0');
+            elsif CLK'event and CLK = '1' then
+                if done3 = '1' and lost3 = '0' and nack3 = '0' and job3 = '1' then
+                    val_r <= rdata3(31 downto 24);
+                end if;
+            end if;
+        end process;
+
     -- 同一側的 master 在晶片裡先 wired-AND: 任一個拉低就拉低
-    scl_low <= scl1 or scl2;
-    sda_low <= sda1 or sda2;
+    scl_low <= scl1 or scl2 or scl3;
+    sda_low <= sda1 or sda2 or sda3;
 
     ---------------------------------------------------------------- 統計
     ok1_ctr: process(CLK, RST)
@@ -200,6 +296,17 @@ begin
             end if;
         end process;
 
+    ok3_ctr: process(CLK, RST)
+        begin
+            if RST = '0' then
+                ok3_r <= (others => '0');
+            elsif CLK'event and CLK = '1' then
+                if done3 = '1' and lost3 = '0' and nack3 = '0' and job3 = '1' then
+                    ok3_r <= ok3_r + 1;
+                end if;
+            end if;
+        end process;
+
     lost1_dly: process(CLK, RST)
         begin
             if RST = '0' then
@@ -218,19 +325,27 @@ begin
             end if;
         end process;
 
+    lost3_dly: process(CLK, RST)
+        begin
+            if RST = '0' then
+                lost3_d <= '0';
+            elsif CLK'event and CLK = '1' then
+                lost3_d <= lost3;
+            end if;
+        end process;
+
     ev1 <= lost1 and not lost1_d;
     ev2 <= lost2 and not lost2_d;
+    ev3 <= lost3 and not lost3_d;
+    -- 同一拍可能不只一個 master 輸 (例如 M1 和 PS 都贏不了別人), 全部加起來
+    nev <= unsigned'('0' & ev1) + unsigned'('0' & ev2) + unsigned'('0' & ev3);
 
     lost_ctr: process(CLK, RST)
         begin
             if RST = '0' then
                 lost_r <= (others => '0');
             elsif CLK'event and CLK = '1' then
-                if ev1 = '1' and ev2 = '1' then
-                    lost_r <= lost_r + 2;
-                elsif ev1 = '1' or ev2 = '1' then
-                    lost_r <= lost_r + 1;
-                end if;
+                lost_r <= lost_r + nev;
             end if;
         end process;
 
@@ -269,11 +384,25 @@ begin
             end if;
         end process;
 
+    n3_flag: process(CLK, RST)
+        begin
+            if RST = '0' then
+                n3_r <= '0';
+            elsif CLK'event and CLK = '1' then
+                if done3 = '1' and lost3 = '0' then
+                    n3_r <= nack3;
+                end if;
+            end if;
+        end process;
+
     m1_ok    <= ok1_r;
     m2_ok    <= ok2_r;
     lost_cnt <= lost_r;
     nack_cnt <= nack_r;
     m1_nack  <= n1_r;
     m2_nack  <= n2_r;
-    lost_ev  <= ev1 or ev2;
+    m3_ok    <= ok3_r;
+    m3_nack  <= n3_r;
+    ps_val   <= val_r;
+    lost_ev  <= ev1 or ev2 or ev3;
 end Behavioral;

@@ -4,7 +4,9 @@
 --   tools/sim.py 用 xelab -generic_top 改 generic, 再把 ppm 轉成 png 檢查
 --   JA2 的兩側 I2C 腳位在這裡模擬: JUMPER = true 表示 19-23、21-24 有接線 (兩側同一條匯流排),
 --     false 表示沒接 (slave 側只有上拉); SW 的 bit 3 是內部迴路
---   SW = 開關 (bit 0 凍結波形, 1 只抓仲裁, 2 M2 錯開, 3 內部迴路, 4 LED 頁)
+--   SW = 開關 (bit 0 凍結波形, 1 只抓仲裁, 2 M2 錯開, 3 內部迴路, 4 / 5 LED 頁)
+--   PS = true: Zynq PS 的 I2C1 (slave 0x50) 也接在 master 側 (上板是 26-19、28-21 兩條杜邦線), 用 ps_slave_model 代替,
+--     回覆值 PSVAL; false = PS 沒接, M3 收到 NACK
 --   按鍵 (經 M1 走 I2C, 每個 frame 才送一次, 所以按下 / 放開都要撐過幾個 frame):
 --     DROPS 次: 往左或往右 (交替) 按住 MOVE 個 frame, 再按 C 放下; 之後按住 BTN (C U D L R = 1 2 4 8 16)
 --     HOLD 個 frame, 再等 SKIP 個 frame 才擷取
@@ -27,13 +29,17 @@ entity fm_frame_tb is
               TICKS   : integer := 1;
               SKIP    : integer := 1;
               PRELOAD : boolean := false;
-              JUMPER  : boolean := true );
+              JUMPER  : boolean := true;
+              PS      : boolean := true;
+              PSVAL   : integer := 16#7E# );
 end fm_frame_tb;
 
 architecture Behavioral of fm_frame_tb is
     signal CLK      : STD_LOGIC := '0';
     signal RST      : STD_LOGIC := '0';
-    signal sw_v     : STD_LOGIC_VECTOR (4 downto 0);
+    signal sw_v     : STD_LOGIC_VECTOR (5 downto 0);
+    signal p_scl_l  : STD_LOGIC;
+    signal p_sda_l  : STD_LOGIC;
     signal btn_v    : STD_LOGIC_VECTOR (4 downto 0) := (others => '0');
     signal m_scl_o  : STD_LOGIC;
     signal m_sda_o  : STD_LOGIC;
@@ -54,17 +60,30 @@ architecture Behavioral of fm_frame_tb is
     constant CLK_PERIOD : time := 10 ns;
     constant T          : timing_type := TIMINGS(2);
 begin
-    sw_v <= STD_LOGIC_VECTOR(to_unsigned(SW, 5));
+    sw_v <= STD_LOGIC_VECTOR(to_unsigned(SW, 6));
 
     -- 上拉: 沒人拉低就是 1
-    scl_bus <= '0' when m_scl_o = '1' else '1';
-    sda_bus <= '0' when m_sda_o = '1' or (JUMPER and s_sda_o = '1') else '1';
+    scl_bus <= '0' when m_scl_o = '1' or p_scl_l = '1' else '1';
+    sda_bus <= '0' when m_sda_o = '1' or p_sda_l = '1' or (JUMPER and s_sda_o = '1') else '1';
     m_scl_i <= scl_bus;
     m_sda_i <= sda_bus;
     s_scl_i <= scl_bus when JUMPER else '1';
     s_sda_i <= sda_bus when JUMPER else
                '0'     when s_sda_o = '1' else
                '1';
+
+    ps_slave: entity work.ps_slave_model
+        generic map ( STRETCH => 3 us )
+        port map ( scl_in  => scl_bus,
+                   sda_in  => sda_bus,
+                   scl_low => p_scl_l,
+                   sda_low => p_sda_l,
+                   present => PS,
+                   reply   => STD_LOGIC_VECTOR(to_unsigned(PSVAL, 8)),
+                   wr_cnt  => open,
+                   wr_len  => open,
+                   last_wr => open,
+                   rd_cnt  => open );
 
     uut: entity work.fm_core
         generic map ( GAME_TICKS => TICKS, PRELOAD => PRELOAD )
@@ -86,6 +105,7 @@ begin
                    vga_vs   => vga_vs,
                    de       => de,
                    score_lo => score_lo,
+                   ps_val   => open,
                    stat     => stat );
 
     clk_process: process

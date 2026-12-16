@@ -4,12 +4,15 @@
 --   和 fm_top 分開, testbench 才能直接給像素時脈、自己模擬 JA2 上的跳線, 不用模擬 MMCM
 --
 --   I2C 匯流排分兩側, 各自從 JA2 的腳位出去, 用 2 條杜邦線接起來才是一條完整的匯流排:
---     master 側 (M1 控制器、M2 記分橋): SCL = JA2-19, SDA = JA2-21
+--     master 側 (M1 控制器、M2 記分橋、M3 PS 橋): SCL = JA2-19, SDA = JA2-21
 --     slave 側  (0x42 遊戲引擎、0x43 記分板): SCL = JA2-23, SDA = JA2-24
 --   每一側的裝置先在晶片裡 wired-AND (任一個拉低就拉低腳位), 讀回來的是腳位的實際電位
+--   Zynq PS 的硬體 I2C (master I2C0 + slave I2C1 0x50) 在 fm_top 接到 JA2-26 / 28, 要再用杜邦線接到 19 / 21;
+--     這裡完全看不到它, 只看得到匯流排上的電位 (所以 PS 不會經過內部迴路)
 --   SW3 = 內部迴路: 沒接線也能玩 (把另一側的拉低直接併進來); 接線時打開也不衝突 (都是 wired-AND)
 --   sw / btn 是非同步輸入, 先經 2 級 FF 同步
---     sw(0) 波形凍結, sw(1) 只抓有仲裁的, sw(2) M2 錯開, sw(3) 內部迴路, sw(4) LED 頁 (fm_top 用)
+--     sw(0) 波形凍結, sw(1) 只抓有仲裁的, sw(2) M2 錯開, sw(3) 內部迴路, sw(4) / sw(5) LED 頁 (fm_top 用,
+--     這裡只拿來把說明文字標綠)
 --     btn = C U D L R (vga_pkg 的 BTN_* 順序); 經 M1 寫進遊戲 slave, 遊戲邏輯從不直接看按鈕
 --   GAME_TICKS: 每個 frame 讓遊戲 + 物理走幾步 (間隔 TICK_GAP 個 CLK), 上板是 1;
 --     模擬擷取畫面時調大, 少跑幾個 frame 就能看到水果掉下來、堆起來
@@ -33,7 +36,7 @@ entity fm_core is
               HALF       : integer := 540000 );
     Port ( CLK      : in  STD_LOGIC;
            RST      : in  STD_LOGIC;
-           sw       : in  STD_LOGIC_VECTOR (4 downto 0);
+           sw       : in  STD_LOGIC_VECTOR (5 downto 0);
            btn      : in  STD_LOGIC_VECTOR (4 downto 0);
            m_scl_o  : out STD_LOGIC;                                   -- 1 = 拉低 master 側腳位
            m_sda_o  : out STD_LOGIC;
@@ -49,6 +52,7 @@ entity fm_core is
            vga_vs   : out STD_LOGIC;
            de       : out STD_LOGIC;
            score_lo : out STD_LOGIC_VECTOR (7 downto 0);
+           ps_val   : out STD_LOGIC_VECTOR (7 downto 0);                  -- M3 從 PS slave 0x50 讀到的值
            stat     : out STD_LOGIC_VECTOR (4 downto 0));          -- 4 警戒, 3 結束, 2 仲裁, 1 M2 NACK, 0 M1 NACK
 end fm_core;
 
@@ -56,8 +60,8 @@ architecture Behavioral of fm_core is
     constant DLAT     : integer := 4;                              -- fm_draw 的管線延遲
     constant RES_1024 : STD_LOGIC_VECTOR (1 downto 0) := "10";
 
-    signal in_meta, in_sync : STD_LOGIC_VECTOR (9 downto 0);
-    signal sw_s             : STD_LOGIC_VECTOR (4 downto 0);
+    signal in_meta, in_sync : STD_LOGIC_VECTOR (10 downto 0);
+    signal sw_s             : STD_LOGIC_VECTOR (5 downto 0);
     signal btn_s            : STD_LOGIC_VECTOR (4 downto 0);
     signal btn8             : STD_LOGIC_VECTOR (7 downto 0);
     signal loop_on          : STD_LOGIC;
@@ -91,6 +95,10 @@ architecture Behavioral of fm_core is
     signal lost_cnt         : unsigned (15 downto 0);
     signal nack_cnt         : unsigned (15 downto 0);
     signal m1_nack, m2_nack : STD_LOGIC;
+    signal m3_ok            : unsigned (15 downto 0);
+    signal m3_nack          : STD_LOGIC;
+    signal ps_v             : STD_LOGIC_VECTOR (7 downto 0);
+    signal remote_n         : unsigned (7 downto 0);
     signal lost_ev          : STD_LOGIC;
     signal lost_hold        : unsigned (4 downto 0);
     signal lost_on          : STD_LOGIC;
@@ -142,6 +150,7 @@ architecture Behavioral of fm_core is
     signal con              : STD_LOGIC_VECTOR (NCIRC - 1 downto 0);
     signal spans            : span_arr (0 to NCIRC - 1);
     signal dyn              : STD_LOGIC_VECTOR (103 downto 0);
+    signal dyn2             : STD_LOGIC_VECTOR (31 downto 0);
     signal rgb              : rgb_type;
     signal sync_in, sync_d  : STD_LOGIC_VECTOR (2 downto 0);
 begin
@@ -164,7 +173,7 @@ begin
             end if;
         end process;
 
-    sw_s    <= in_sync(9 downto 5);
+    sw_s    <= in_sync(10 downto 5);
     btn_s   <= in_sync(4 downto 0);
     loop_on <= sw_s(3);
     -- I2C 上的按鈕 byte: bit 0 C, 1 U, 2 D, 3 L, 4 R (fm_pkg 的 B_*)
@@ -256,8 +265,11 @@ begin
                    m2_ok    => m2_ok,
                    lost_cnt => lost_cnt,
                    nack_cnt => nack_cnt,
+                   m3_ok    => m3_ok,
                    m1_nack  => m1_nack,
                    m2_nack  => m2_nack,
+                   m3_nack  => m3_nack,
+                   ps_val   => ps_v,
                    lost_ev  => lost_ev );
 
     s_sda_low <= g_sda_low or b_sda_low;
@@ -296,7 +308,8 @@ begin
                    warn     => warn,
                    score    => score,
                    best_lv  => best_lv,
-                   btn      => btn_seen );
+                   btn      => btn_seen,
+                   remote_n => remote_n );
 
     phys: entity work.fm_phys
         generic map ( PRELOAD => PRELOAD )
@@ -409,6 +422,9 @@ begin
     --   n..q 仲裁輸幾次, r..u NACK 幾次, v 最高等級; 其他補 0
     dyn <= bcd & STD_LOGIC_VECTOR(m1_ok) & STD_LOGIC_VECTOR(m2_ok) &
            STD_LOGIC_VECTOR(lost_cnt) & STD_LOGIC_VECTOR(nack_cnt) & sb_status(3 downto 0) & x"0000";
+    -- 第二組變數 (fm_draw 字串裡的符號 [ ] { } | ~ ^ `): [ ] = PS slave 回的值, { } | ~ = M3 成功次數,
+    --   ^ ` = 遊戲 slave 收到幾個遠端指令
+    dyn2 <= ps_v & STD_LOGIC_VECTOR(m3_ok) & STD_LOGIC_VECTOR(remote_n);
 
     draw: entity work.fm_draw
         port map ( CLK       => CLK,
@@ -431,9 +447,11 @@ begin
                    warn      => warn,
                    best_lv   => sb_best,
                    bus_err   => bus_err,
+                   ps_err    => m3_nack,
                    sw        => sw_s,
                    blink     => fcnt(4),
                    dyn       => dyn,
+                   dyn2      => dyn2,
                    rgb       => rgb );
 
     sync_in <= hs & vs & active;
@@ -451,5 +469,6 @@ begin
     vga_vs   <= sync_d(1);
     de       <= sync_d(0);
     score_lo <= STD_LOGIC_VECTOR(sb_score(7 downto 0));
+    ps_val   <= ps_v;
     stat     <= warn & over & lost_on & m2_nack & m1_nack;
 end Behavioral;

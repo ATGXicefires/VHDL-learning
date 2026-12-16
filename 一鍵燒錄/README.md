@@ -9,7 +9,7 @@
 | `LED_PingPong_Link.bat` | `project/LED_PingPong_Link/link_top.bit`（兩塊板子都燒這個，各自在自己的電腦上燒） |
 | `Pin_Finder.bat` | `project/Pin_Finder/pin_finder.bit` |
 | `Pong_HDMI.bat` | `project/Pong_HDMI/.../pong_top.bit` |
-| `Fruit_Merge_I2C.bat` | `project/Fruit_Merge_I2C/.../fm_top.bit`（LAB 8 I2C） |
+| `Fruit_Merge_I2C.bat` | `project/Fruit_Merge_I2C/.../fm_top.bit` + PS 程式 `ps_app/ps_app.elf`（LAB 8 I2C；用 xsdb 一起燒並執行，燒完開終端機 115200 8N1） |
 | `VGA_Screen.bat` | `project/VGA_Screen/.../vga_top.bit` |
 | `HDMI_Screen.bat` | `project/VGA_Screen/hdmi/.../hdmi_top.bit` |
 

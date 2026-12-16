@@ -14,7 +14,9 @@ package fm_pkg is
     ---------------------------------------------------------------- I2C
     constant GAME_ADDR  : integer := 16#42#;                       -- 遊戲引擎 slave
     constant SCORE_ADDR : integer := 16#43#;                       -- 記分板 slave
+    constant PS_ADDR    : integer := 16#50#;                       -- Zynq PS 的硬體 I2C1 (slave), 不是自己寫的
     constant REG_BTN    : integer := 16#00#;                       -- 寫: 按鈕 (bit 見下面 B_*)
+    constant REG_REMOTE : integer := 16#01#;                       -- 寫: 遠端指令 (PS 的硬體 master 寫), bit 同按鈕
     constant REG_SCORE  : integer := 16#10#;                       -- 讀: 分數高 / 低, 狀態, 等級
     constant REG_ID     : integer := 16#1F#;                       -- 讀: 固定 0xA5, 確認叫對裝置
     constant B_C        : integer := 0;                            -- 放下

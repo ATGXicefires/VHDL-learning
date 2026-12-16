@@ -6,7 +6,8 @@
 --   水果: fm_spans 每條線先算好每個圓的 [x0, x1], 這裡每個像素平行比 26 個區間, index 小的在上面
 --   文字: 兩層字元格, 8x8 (L1, 小字) 和 16x16 (L2, 5x7 字型放大 2 倍); 格子大小是 2 的次方,
 --     字元的行列直接取 x、y 的高位元, 不用除法; 字串寫在 l1_text / l2_text,
---     小寫字母是變數 (dyn 的第幾個 nibble, 例如分數的每一位), 顯示成 0..9 / A..F
+--     小寫字母是變數 (dyn 的第幾個 nibble, 例如分數的每一位), 顯示成 0..9 / A..F;
+--     26 個字母用完了, 第二組變數 dyn2 用字型裡沒有的符號 [ ] { } | ~ ^ ` 代表 (由高到低)
 --   管線: 第 1 拍 = 區間比較、字元、波形讀取; 第 2 拍 = 選出最上面的圓、字型那一列、波形線條;
 --         第 3 拍 = 顏色、字的那一點; 第 4 拍 = 依優先順序疊起來
 --
@@ -39,9 +40,11 @@ entity fm_draw is
            warn      : in  STD_LOGIC;
            best_lv   : in  unsigned (3 downto 0);
            bus_err   : in  STD_LOGIC;
-           sw        : in  STD_LOGIC_VECTOR (4 downto 0);
+           ps_err    : in  STD_LOGIC;
+           sw        : in  STD_LOGIC_VECTOR (5 downto 0);
            blink     : in  STD_LOGIC;
            dyn       : in  STD_LOGIC_VECTOR (103 downto 0);
+           dyn2      : in  STD_LOGIC_VECTOR (31 downto 0);
            rgb       : out STD_LOGIC_VECTOR (11 downto 0));
 end fm_draw;
 
@@ -64,6 +67,7 @@ architecture Behavioral of fm_draw is
     constant C_SCL   : STD_LOGIC_VECTOR (11 downto 0) := x"FF4";
     constant C_SDA   : STD_LOGIC_VECTOR (11 downto 0) := x"4EF";
     constant C_LOST  : STD_LOGIC_VECTOR (11 downto 0) := x"F2F";
+    constant C_PS    : STD_LOGIC_VECTOR (11 downto 0) := x"F9F";   -- 和 Zynq PS (第三方) 有關的文字
 
     -- tag 底色 (暗) / 圖例和標籤文字 (亮), index = TG_*
     constant TINT : rgb_arr (0 to 7) := (x"012", x"444", x"226", x"424", x"141", x"611", x"431", x"012");
@@ -105,62 +109,60 @@ architecture Behavioral of fm_draw is
                                    "L5 +21", "L6 +28", "L7 +36", "L8 +45", "L9+100");
 
     -- 小字 (8x8 格, 128 x 96 格)
-    function l1_text(row, col : integer; loop_on, err, lost, hold : STD_LOGIC) return character is
+    -- 左邊 (第 40 欄以前): 第 12..52 列是等級表, 第 56..72 列是開關和按鈕說明; 其他依列查, 右邊欄從第 93 欄開始
+    function l1_text(row, col : integer; loop_on, err, ps_err, lost, hold : STD_LOGIC) return character is
     begin
+        if row >= 12 and row <= 72 and col < 40 then
+            case row is
+                when 12 => return pick("LEVELS", 2, col);
+                when 16 | 20 | 24 | 28 | 32 | 36 | 40 | 44 | 48 | 52 =>
+                    return pick(LADDER((row - 16) / 4), 9, col);
+                when 56 => return pick("SW0 HOLD WAVE", 2, col);
+                when 58 => return pick("SW1 LOST ONLY", 2, col);
+                when 60 => return pick("SW2 STAGGER M2", 2, col);
+                when 62 => return pick("SW3 LOOP", 2, col);
+                when 64 => return pick("SW4 LED STATUS", 2, col);
+                when 66 => return pick("SW5 LED PS VALUE", 2, col);
+                when 68 => return pick("L R  MOVE", 2, col);
+                when 70 => return pick("C    DROP", 2, col);
+                when 72 => return pick("U    RESTART", 2, col);
+                when others => return ' ';
+            end case;
+        end if;
         case row is
-            when 12 => return pick("LEVELS", 2, col);
-            when 16 => return pick(LADDER(0), 9, col);
-            when 20 => return pick(LADDER(1), 9, col);
-            when 24 => return pick(LADDER(2), 9, col);
-            when 28 => return pick(LADDER(3), 9, col);
-            when 32 => return pick(LADDER(4), 9, col);
-            when 36 =>
-                if col < 40 then
-                    return pick(LADDER(5), 9, col);
-                end if;
-                return pick("BEST LEVEL  Lv", 93, col);
             when 34 => return pick("FROM SLAVE 43 VIA I2C", 93, col);
-            when 40 =>
-                if col < 40 then
-                    return pick(LADDER(6), 9, col);
-                end if;
-                return pick("I2C TRAFFIC", 93, col);
+            when 36 => return pick("BEST LEVEL  Lv", 93, col);
+            when 40 => return pick("I2C TRAFFIC", 93, col);
             when 42 => return pick("M1 BUTTONS OK fghi", 93, col);
-            when 44 =>
-                if col < 40 then
-                    return pick(LADDER(7), 9, col);
+            when 44 => return pick("M2 SCORE   OK jklm", 93, col);
+            when 46 => return pick("M3 PS LINK OK {}|~", 93, col);
+            when 48 => return pick("ARB LOST      nopq", 93, col);
+            when 50 => return pick("NACK          rstu", 93, col);
+            when 52 =>
+                if ps_err = '1' then
+                    return pick("PS SLAVE 50  NO ACK", 93, col);
                 end if;
-                return pick("M2 SCORE   OK jklm", 93, col);
-            when 46 => return pick("ARB LOST      nopq", 93, col);
-            when 48 =>
-                if col < 40 then
-                    return pick(LADDER(8), 9, col);
-                end if;
-                return pick("NACK          rstu", 93, col);
-            when 51 =>
+                return pick("PS SLAVE 50 SAYS []", 93, col);
+            when 54 => return pick("PS REMOTE CMDS   ^`", 93, col);
+            when 56 =>
                 if loop_on = '1' then
                     return pick("BUS INTERNAL LOOP", 93, col);
                 end if;
-                return pick("BUS JUMPERS 19-23 21-24", 93, col);
-            when 52 => return pick(LADDER(9), 9, col);
-            when 53 =>
+                return pick("JUMPERS 19-23 21-24", 93, col);
+            when 58 => return pick("PS NEEDS 26-19 28-21", 93, col);
+            when 60 =>
                 if err = '1' then
                     return pick("NO ACK - CHECK WIRES", 93, col);
                 end if;
                 return ' ';
-            when 56 => return pick("SW0 HOLD WAVE", 93, col);
-            when 58 => return pick("SW1 LOST ONLY", 93, col);
-            when 60 => return pick("SW2 STAGGER M2", 93, col);
-            when 62 => return pick("SW3 LOOP", 93, col);
-            when 64 => return pick("SW4 LED PAGE", 93, col);
-            when 67 => return pick("L R  MOVE", 93, col);
-            when 69 => return pick("C    DROP", 93, col);
-            when 71 => return pick("U    RESTART", 93, col);
+            when 63 => return pick("PC KEYS VIA PS I2C0", 93, col);
+            when 65 => return pick("A D  MOVE   SPACE DROP", 93, col);
+            when 67 => return pick("R    RESTART", 93, col);
             when 74 =>
                 if col < 64 then
                     return pick("I2C BUS   SCL = JA2-19   SDA = JA2-21", 1, col);
                 end if;
-                return pick("M1 W42 BTN   M2 R42 W43", 70, col);
+                return pick("M1 W42  M2 R42 W43  M3 W50 R50", 66, col);
             when 77 => return pick("SCL", 0, col);
             when 81 => return pick("SDA", 0, col);
             when 86 =>
@@ -170,10 +172,10 @@ architecture Behavioral of fm_draw is
                 return pick("S/P  ADDR  R/W  ACK  NACK  DATA  LOST   ONE CAPTURE PER FRAME", 1, col);
             when 88 =>
                 if lost = '1' then
-                    return pick("TWO MASTERS STARTED TOGETHER - M2 LOST AT THE PINK LINE AND RETRIES AFTER STOP", 1, col);
+                    return pick("TWO MASTERS STARTED TOGETHER - THE LOSER LET GO AT THE PINK LINE AND RETRIES", 1, col);
                 end if;
                 return pick("NO COLLISION IN THIS CAPTURE", 1, col);
-            when 90 => return pick("1 PX = 0.62 US   1 BIT = 16 PX   ~100 KHZ", 1, col);
+            when 90 => return pick("1 PX = 0.62 US   1 BIT = 16 PX   ABOUT 100 KHZ", 1, col);
             when others => return ' ';
         end case;
     end function;
@@ -205,13 +207,23 @@ architecture Behavioral of fm_draw is
     end function;
 
     -- 小寫 = 變數: 'a' 是 dyn 最高的 nibble (103..100), 'z' 是最低的; 多位數照字母順序由高位寫到低位
-    function to_code(c : character; d : STD_LOGIC_VECTOR (103 downto 0)) return integer is
+    -- dyn2 的符號: 第 k 個 = 第 7 - k 個 nibble
+    constant SYM2 : string (1 to 8) := "[]{}|~^`";
+
+    function to_code(c : character; d : STD_LOGIC_VECTOR (103 downto 0);
+                     d2 : STD_LOGIC_VECTOR (31 downto 0)) return integer is
         variable i : integer;
     begin
         if c >= 'a' and c <= 'z' then
             i := 25 - (character'pos(c) - character'pos('a'));
             return to_integer(unsigned(d(4 * i + 3 downto 4 * i)));
         end if;
+        for k in SYM2'range loop
+            if c = SYM2(k) then
+                i := 8 - k;
+                return to_integer(unsigned(d2(4 * i + 3 downto 4 * i)));
+            end if;
+        end loop;
         return char_code(c);
     end function;
 
@@ -347,7 +359,7 @@ begin
         end process;
 
     ---------------------------------------------------------------- 第 1 拍: 字元
-    ch1 <= l1_text(row1, col1, sw(3), bus_err, cap_lost, sw(0));
+    ch1 <= l1_text(row1, col1, sw(3), bus_err, ps_err, cap_lost, sw(0));
     ch2 <= l2_text(row2, col2, over);
 
     -- byte 標籤: 位址 byte 顯示「7 bit 位址 hex + W/R」, 資料 byte 顯示 hex; 沒有 ACK 再加 N
@@ -398,8 +410,8 @@ begin
             end loop;
         end process;
 
-    code1_n <= ann_code when ann_on = '1' else to_code(ch1, dyn);
-    code2_n <= to_code(ch2, dyn);
+    code1_n <= ann_code when ann_on = '1' else to_code(ch1, dyn, dyn2);
+    code2_n <= to_code(ch2, dyn, dyn2);
 
     -- 小字的顏色: 依列 (有些依欄) 決定
     tcol1_n <= ann_col                                   when ann_on = '1' else
@@ -408,14 +420,19 @@ begin
                x"666"                                    when row1 >= 16 and row1 <= 52 and col1 < 40 else
                x"8CF"                                    when row1 = 12 or row1 = 34 or row1 = 36 or row1 = 74 else
                x"FD6"                                    when row1 = 40 else
-               x"6F6"                                    when row1 = 51 else
-               x"F44"                                    when row1 = 53 else
-               x"6F6"                                    when row1 = 56 and sw(0) = '1' else
-               x"6F6"                                    when row1 = 58 and sw(1) = '1' else
-               x"6F6"                                    when row1 = 60 and sw(2) = '1' else
-               x"6F6"                                    when row1 = 62 and sw(3) = '1' else
-               x"6F6"                                    when row1 = 64 and sw(4) = '1' else
-               x"777"                                    when row1 >= 56 and row1 <= 64 else
+               x"6F6"                                    when row1 = 56 and sw(0) = '1' and col1 < 40 else
+               x"6F6"                                    when row1 = 58 and sw(1) = '1' and col1 < 40 else
+               x"6F6"                                    when row1 = 60 and sw(2) = '1' and col1 < 40 else
+               x"6F6"                                    when row1 = 62 and sw(3) = '1' and col1 < 40 else
+               x"6F6"                                    when row1 = 64 and sw(4) = '1' and col1 < 40 else
+               x"6F6"                                    when row1 = 66 and sw(5) = '1' and col1 < 40 else
+               x"777"                                    when row1 >= 56 and row1 <= 66 and col1 < 40 else
+               x"DDD"                                    when col1 < 40 and row1 < 74 else
+               x"F44"                                    when row1 = 52 and ps_err = '1' else
+               C_PS                                      when row1 = 46 or row1 = 52 or row1 = 54 or row1 = 58 or
+                                                              (row1 >= 63 and row1 <= 67) else
+               x"6F6"                                    when row1 = 56 else
+               x"F44"                                    when row1 = 60 else
                C_SCL                                     when row1 = 77 else
                C_SDA                                     when row1 = 81 else
                TAGC(TG_SP)                               when row1 = 86 and col1 < 5 else
