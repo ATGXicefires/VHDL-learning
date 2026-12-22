@@ -76,8 +76,8 @@
   <text x="750" y="530" text-anchor="middle" font-size="12" fill="#4b5563">slave 側 SCL / SDA</text>
   <path d="M174,490 C260,462 360,462 426,490" fill="none" stroke="#db2777" stroke-width="2.5"/>
   <path d="M234,494 C320,474 420,474 486,494" fill="none" stroke="#db2777" stroke-width="2.5"/>
-  <text x="330" y="470" text-anchor="middle" font-size="12" fill="#9d174d">26–19、28–21（新）</text>
+  <text x="330" y="460" text-anchor="middle" font-size="12" fill="#9d174d">26–19、28–21（新）</text>
   <path d="M454,490 C540,462 640,462 706,490" fill="none" stroke="#2563eb" stroke-width="2.5"/>
   <path d="M514,494 C600,474 700,474 766,494" fill="none" stroke="#2563eb" stroke-width="2.5"/>
-  <text x="610" y="470" text-anchor="middle" font-size="12" fill="#1e40af">19–23、21–24</text>
+  <text x="610" y="460" text-anchor="middle" font-size="12" fill="#1e40af">19–23、21–24</text>
 </svg>

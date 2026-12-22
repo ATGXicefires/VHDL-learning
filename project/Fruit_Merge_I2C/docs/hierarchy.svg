@@ -20,7 +20,7 @@
   <text x="855" y="140" text-anchor="middle" font-size="12" fill="#4b5563">RGB → YCbCr 4:2:2</text>
   <rect x="790" y="170" width="130" height="60" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
   <text x="855" y="195" text-anchor="middle" font-weight="bold" fill="#1f2937">adv7511_cfg</text>
-  <text x="855" y="215" text-anchor="middle" font-size="12" fill="#4b5563">另一條 I2C（AA18/Y16）</text>
+  <text x="855" y="215" text-anchor="middle" font-size="11" fill="#4b5563">另一條 I2C：AA18/Y16</text>
   <rect x="790" y="245" width="130" height="50" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
   <text x="855" y="275" text-anchor="middle" font-weight="bold" fill="#1f2937">ODDR 時脈轉送</text>
 
@@ -82,8 +82,8 @@
   <line x1="655" y1="365" x2="600" y2="400" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
   <polyline points="750,160 765,160 765,390 620,390 610,400" fill="none" stroke="#db2777" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr)"/>
   <line x1="640" y1="430" x2="660" y2="430" stroke="#374151" stroke-width="1.5"/>
-  <line x1="750" y1="430" x2="790" y2="140" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
-  <line x1="170" y1="200" x2="350" y2="160" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <polyline points="750,430 776,430 776,125 790,125" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <polyline points="170,200 370,200 370,185" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
   <text x="210" y="485" font-size="12" fill="#4b5563">按鈕只會經 M1 走 I2C 進遊戲；SCORE / NEXT 只看記分板 0x43。</text>
   <text x="210" y="505" font-size="12" fill="#4b5563">物理在 frame_tick 後算一步（約 6k CLK），位置在 frame_tick 時抄成快照，畫面不會撕裂。</text>
 </svg>

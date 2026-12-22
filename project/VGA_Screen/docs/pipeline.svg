@@ -97,7 +97,7 @@
   <text x="185" y="407" font-size="12" font-family="Consolas,monospace" fill="#4b5563" text-anchor="end">mode_mux</text>
   <rect x="680" y="391" width="30" height="24" rx="4" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
   <text x="695.0" y="407" font-size="12" font-family="Consolas,monospace" fill="#4b5563" text-anchor="middle">+1</text>
-  <text x="720" y="407" font-size="12" fill="#4b5563">rgb_mux（8 路選 1）</text>
+  <rect x="717" y="394" width="123" height="18" fill="#ffffff"/><text x="720" y="407" font-size="12" fill="#4b5563">rgb_mux（8 路選 1）</text>
   <text x="185" y="441" font-size="12" font-family="Consolas,monospace" fill="#4b5563" text-anchor="end">color_out</text>
   <rect x="710" y="425" width="30" height="24" rx="4" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
   <text x="725.0" y="441" font-size="12" font-family="Consolas,monospace" fill="#4b5563" text-anchor="middle">+1</text>

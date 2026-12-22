@@ -36,9 +36,9 @@
 
   <!-- 致能 -->
   <path d="M340,200 L410,200 L410,145 L470,145" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
-  <text x="420" y="138" font-size="12" font-family="Consolas,monospace" fill="#4b5563">turn='0'</text>
+  <text x="402" y="172" text-anchor="end" font-size="12" font-family="Consolas,monospace" fill="#4b5563">turn='0'</text>
   <path d="M340,230 L410,230 L410,300 L470,300" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
-  <text x="420" y="293" font-size="12" font-family="Consolas,monospace" fill="#4b5563">turn='1'</text>
+  <text x="402" y="272" text-anchor="end" font-size="12" font-family="Consolas,monospace" fill="#4b5563">turn='1'</text>
 
   <!-- 回授 -->
   <path d="M570,110 L570,100 L265,100 L265,180" fill="none" stroke="#374151" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arr)"/>

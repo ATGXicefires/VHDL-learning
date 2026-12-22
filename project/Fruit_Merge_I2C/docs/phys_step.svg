@@ -48,7 +48,7 @@
     <line x1="660" y1="304" x2="690" y2="304"/>
     <line x1="765" y1="275" x2="765" y2="253"/>
   </g>
-  <text x="440" y="292" font-size="12" fill="#4b5563">不同等級</text>
+  <text x="450" y="292" text-anchor="end" font-size="12" fill="#4b5563">不同等級</text>
 
   <rect x="30" y="360" width="900" height="120" rx="8" fill="#f9fafb" stroke="#d1d5db"/>
   <g font-size="13" fill="#1f2937">

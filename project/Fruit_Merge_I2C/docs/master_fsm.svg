@@ -15,7 +15,7 @@
     <rect x="700" y="70" width="110" height="46" rx="23" fill="#d1fae5" stroke="#059669"/><text x="755" y="98">TACK</text>
     <rect x="700" y="230" width="110" height="46" rx="23" fill="#dbeafe" stroke="#2563eb"/><text x="755" y="258">RX ×8</text>
     <rect x="520" y="230" width="110" height="46" rx="23" fill="#d1fae5" stroke="#059669"/><text x="575" y="258">RACK</text>
-    <rect x="360" y="230" width="110" height="46" rx="23" fill="#dbeafe" stroke="#2563eb"/><text x="415" y="258">STOP</text>
+    <rect x="320" y="230" width="110" height="46" rx="23" fill="#dbeafe" stroke="#2563eb"/><text x="375" y="258">STOP</text>
     <rect x="520" y="390" width="110" height="46" rx="23" fill="#fce7f3" stroke="#db2777"/><text x="575" y="418">LOST</text>
   </g>
 
@@ -25,31 +25,30 @@
     <line x1="470" y1="93" x2="520" y2="93"/>
     <line x1="630" y1="93" x2="700" y2="93"/>
     <path d="M 735 70 C 735 40, 600 40, 590 70"/>
-    <path d="M 720 116 C 640 160, 470 140, 440 116"/>
-    <line x1="755" y1="116" x2="755" y2="230"/>
-    <path d="M 700 110 C 520 190, 460 200, 430 230"/>
+    <polyline points="725,116 725,150 440,150 440,116"/>
+    <line x1="775" y1="116" x2="775" y2="230"/>
+    <polyline points="745,116 745,190 375,190 375,230"/>
     <line x1="700" y1="253" x2="630" y2="253"/>
     <path d="M 600 276 C 650 320, 740 310, 755 276"/>
-    <line x1="520" y1="253" x2="470" y2="253"/>
-    <path d="M 360 253 C 200 253, 95 200, 95 116"/>
-    <line x1="575" y1="116" x2="575" y2="390"/>
-    <path d="M 520 413 C 200 430, 90 300, 90 116"/>
+    <line x1="520" y1="253" x2="430" y2="253"/>
+    <polyline points="320,253 110,253 110,116"/>
+    <polyline points="575,116 575,210 505,210 505,350 575,350 575,390"/>
+    <polyline points="520,413 80,413 80,116"/>
   </g>
   <g font-size="12" fill="#4b5563">
     <text x="155" y="86">go</text>
-    <text x="315" y="62">匯流排空閒</text><text x="315" y="78">滿 1/4 bit</text>
+    <text x="335" y="50" text-anchor="middle">匯流排空閒</text><text x="335" y="65" text-anchor="middle">滿 1/4 bit</text>
     <text x="640" y="86">8 bit</text>
     <text x="620" y="40">還有要寫的 byte</text>
-    <text x="520" y="152">要讀：repeated START</text>
-    <text x="762" y="170">剛送的是讀位址</text>
-    <text x="480" y="190">NACK / 寫完</text>
+    <text x="588" y="143">要讀：repeated START</text>
+    <text x="783" y="176">剛送的是讀位址</text>
+    <text x="588" y="183">NACK / 寫完</text>
     <text x="640" y="246">8 bit</text>
     <text x="650" y="330">回 ACK（還要讀）</text>
-    <text x="470" y="246">NACK</text>
-    <text x="200" y="210">done</text>
-    <text x="582" y="300">送 1 卻讀到 0</text>
-    <text x="582" y="316">（仲裁輸了）</text>
-    <text x="180" y="400">等對方 STOP → done + lost</text>
+    <text x="450" y="246">NACK</text>
+    <text x="200" y="246">done</text>
+    <text x="585" y="370">送 1 卻讀到 0（仲裁輸了）</text>
+    <text x="180" y="406">等對方 STOP → done + lost</text>
   </g>
 
   <rect x="40" y="455" width="880" height="56" rx="8" fill="#f9fafb" stroke="#d1d5db"/>
