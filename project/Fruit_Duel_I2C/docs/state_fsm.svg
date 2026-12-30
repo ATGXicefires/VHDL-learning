@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" font-family="'Microsoft JhengHei','Noto Sans TC',sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker>
+  </defs>
+  <text x="20" y="32" font-size="18" font-weight="bold" fill="#1f2937">duel_game 對戰狀態（只在 tick 換；「對方」的狀態經 I2C 收來）</text>
+  <rect x="80" y="110" width="180" height="56" rx="28" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="170.0" y="134.0" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="bold">WAIT</text>
+  <text x="170.0" y="152.0" font-size="12" text-anchor="middle" fill="#4b5563">等人按準備</text>
+  <rect x="390" y="110" width="180" height="56" rx="28" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="480.0" y="134.0" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="bold">READY</text>
+  <text x="480.0" y="152.0" font-size="12" text-anchor="middle" fill="#4b5563">等對方也準備好</text>
+  <rect x="700" y="110" width="180" height="56" rx="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="790.0" y="134.0" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="bold">PLAY</text>
+  <text x="790.0" y="152.0" font-size="12" text-anchor="middle" fill="#4b5563">對戰中</text>
+  <rect x="390" y="390" width="180" height="56" rx="28" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="480.0" y="414.0" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="bold">WIN</text>
+  <text x="480.0" y="432.0" font-size="12" text-anchor="middle" fill="#4b5563">贏了</text>
+  <rect x="700" y="390" width="180" height="56" rx="28" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="790.0" y="414.0" font-size="14" text-anchor="middle" fill="#1f2937" font-weight="bold">LOSE</text>
+  <text x="790.0" y="432.0" font-size="12" text-anchor="middle" fill="#4b5563">對方也 LOSE = 平手</text>
+  <circle cx="34" cy="138" r="6" fill="#111827"/>
+  <polyline points="40,138 80,138" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="58" y="128" font-size="12" text-anchor="middle" fill="#1f2937" font-weight="bold">RST</text>
+  <polyline points="260,138 390,138" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="325" y="128" font-size="12" text-anchor="middle" fill="#4b5563">按 U</text>
+  <polyline points="570,138 700,138" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="635" y="110" font-size="12" text-anchor="middle" fill="#4b5563">對方 READY</text>
+  <text x="635" y="128" font-size="12" text-anchor="middle" fill="#4b5563">或 PLAY</text>
+  <text x="635" y="158" font-size="12" text-anchor="middle" fill="#4b5563">清空箱子</text>
+  <polyline points="790,110 790,70 170,70 170,110" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="480" y="62" font-size="12" text-anchor="middle" fill="#4b5563">對方重置（gone）</text>
+  <polyline points="810,166 810,390" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="822" y="262" font-size="12" text-anchor="start" fill="#4b5563">自己超過警戒線</text>
+  <text x="822" y="280" font-size="12" text-anchor="start" fill="#4b5563">或箱子全滿，</text>
+  <text x="822" y="298" font-size="12" text-anchor="start" fill="#4b5563">連續 2 秒</text>
+  <polyline points="730,166 730,290 540,290 540,390" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="635" y="282" font-size="12" text-anchor="middle" fill="#4b5563">對方 LOSE</text>
+  <polyline points="480,390 480,166" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="470" y="300" font-size="12" text-anchor="end" fill="#4b5563">按 U</text>
+  <polyline points="790,446 790,464 340,464 340,220 420,220 420,166" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="330" y="330" font-size="12" text-anchor="end" fill="#4b5563">按 U，而且</text>
+  <text x="330" y="348" font-size="12" text-anchor="end" fill="#4b5563">對方已經不在 PLAY</text>
+  <rect x="20" y="478" width="920" height="106" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+  <text x="36" y="504" font-size="13" text-anchor="start" fill="#1f2937">• 斷線時停在 PLAY 但 run = 0：物理、游標、倒數全部凍結，接回後繼續。</text>
+  <text x="36" y="528" font-size="13" text-anchor="start" fill="#1f2937">• gone = PLAY 中收到對方 WAIT，或看過對方 PLAY 之後又收到 READY（拔著線重置過）。</text>
+  <text x="36" y="552" font-size="13" text-anchor="start" fill="#1f2937">• 攻擊累計在 WAIT / READY 時歸零；歸零一定和「不是 PLAY」的狀態一起送出，對方不會拿它相減。</text>
+  <text x="36" y="574" font-size="13" text-anchor="start" fill="#1f2937">• 單機練習（SW3）：READY 直接進 PLAY，對外一律回報 WAIT。</text>
+</svg>
