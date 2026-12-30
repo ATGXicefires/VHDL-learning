@@ -4,8 +4,11 @@
 --   匯流排上: 自己寫的 3 個 master (M1、M2、M3) + 2 個 slave (0x42、0x43),
 --             加上 Zynq PS 的 2 個硬體 I2C 控制器 (Xilinx 做在晶片裡, 不是自己寫的) 當裁判:
 --               PS I2C0 = master: 讀 0x42 / 0x43 的 ID 和分數, 把電腦鍵盤的指令寫進 0x42 (驗證自己的 slave)
---               PS I2C1 = slave 0x50: 收 M3 寫的分數, 回老師在終端機打的值 (驗證自己的 master)
+--               PS I2C1 = slave 0x50: 收 M3 寫的分數, 回終端機上打的值 (驗證自己的 master)
 --             PS 的程式在 ps_app/main.c, 結果經板上 USB-UART 印到電腦
+--   PS 寫暫存器: PS --AXI GP0--> Xilinx AXI APB Bridge --APB--> apb_regs (自己寫的 APB slave, 2 個暫存器)
+--             -> M4 (自己寫的 I2C master) --I2C--> LED slave 0x44 (2 個暫存器) -> LED (SW5 + SW4)
+--             AXI / APB 的時脈是 pix_clk (接到 PS 的 M_AXI_GP0_ACLK), 和 fm_core 同一個時脈
 --   HDMI 的部分 (hdmi_422、adv7511_cfg、ODDR 轉送像素時脈、設定成功前影像腳高阻抗) 和 Pong_HDMI 一樣,
 --     那一版已經上板驗證過; 注意 ADV7511 的設定 I2C (AA18 / Y16) 是另一條匯流排, 和 LAB 8 的匯流排無關
 --   LAB 8 的 I2C 匯流排拉到 JA2 (Pi-CON, bank 13, 3.3 V), 只會拉低或放開 (open-drain), 高電位靠上拉:
@@ -13,11 +16,12 @@
 --     slave 側  SCL = JA2-23 (AB6), SDA = JA2-24 (AB4)
 --     兩條杜邦線 19-23、21-24 接起來就是一條完整的匯流排; 示波器 / 邏輯分析儀接 19、21, 地線接 JA2-20
 --     PS 側 SCL = JA2-26 (AB7), SDA = JA2-28 (W6): 再用杜邦線接 26-19、28-21, PS 才在匯流排上
---       (PS 不經過內部迴路: 一定要靠實體的線, 拔線給老師看時才有說服力)
+--       (PS 不經過內部迴路: 一定要靠實體的線, 拔線時 PS 才真的離開匯流排, 拔線測試才有意義)
 --     不接線時撥 SW3 (內部迴路) 也能玩
 --   開關: SW7 = RST (上 = 運作), SW0 波形凍結, SW1 只抓仲裁, SW2 M2 錯開, SW3 內部迴路, SW4 / SW5 LED 頁
 --   按鈕: L / R 移動, C 放下, U 重開 (經 M1 走 I2C 寫進遊戲 slave)
---   LED: SW5 = 1 時是 M3 從 PS slave 0x50 讀回的值 (老師在終端機打的 2 位 hex), 優先於 SW4
+--   LED: SW5 = 1、SW4 = 1 時是 LED slave 0x44 的 LED (PS 經 APB 寫的值, 走 M4 和 I2C 過來)
+--        SW5 = 1、SW4 = 0 時是 M3 從 PS slave 0x50 讀回的值 (終端機上打的 2 位 hex)
 --        SW4 = 0 時是分數低 8 bit (記分板 slave 0x43 收到的, 證明資料走過 I2C)
 --        SW4 = 1 時 LD0 MMCM 鎖定, LD1 M1 NACK, LD2 M2 NACK, LD3 剛發生仲裁, LD4 遊戲結束, LD5 警戒,
 --                   LD6 ADV7511 設定完成, LD7 偵測到 HDMI 螢幕
@@ -116,7 +120,17 @@ architecture Behavioral of fm_top is
                ps_i2c1_scl_t     : out   STD_LOGIC;
                ps_i2c1_sda_i     : in    STD_LOGIC;
                ps_i2c1_sda_o     : out   STD_LOGIC;
-               ps_i2c1_sda_t     : out   STD_LOGIC );
+               ps_i2c1_sda_t     : out   STD_LOGIC;
+               apb_clk           : in    STD_LOGIC;
+               apb_resetn        : in    STD_LOGIC;
+               apb_paddr         : out   STD_LOGIC_VECTOR (31 downto 0);
+               apb_penable       : out   STD_LOGIC;
+               apb_prdata        : in    STD_LOGIC_VECTOR (31 downto 0);
+               apb_pready        : in    STD_LOGIC_VECTOR (0 to 0);
+               apb_psel          : out   STD_LOGIC_VECTOR (0 to 0);
+               apb_pslverr       : in    STD_LOGIC_VECTOR (0 to 0);
+               apb_pwdata        : out   STD_LOGIC_VECTOR (31 downto 0);
+               apb_pwrite        : out   STD_LOGIC );
     end component;
 
     signal pix_clk    : STD_LOGIC;
@@ -150,6 +164,19 @@ architecture Behavioral of fm_top is
     signal p_sda_low  : STD_LOGIC;
     signal p_scl_i    : STD_LOGIC;
     signal p_sda_i    : STD_LOGIC;
+    signal paddr      : STD_LOGIC_VECTOR (31 downto 0);
+    signal pwdata     : STD_LOGIC_VECTOR (31 downto 0);
+    signal prdata     : STD_LOGIC_VECTOR (31 downto 0);
+    signal psel       : STD_LOGIC_VECTOR (0 to 0);
+    signal pready     : STD_LOGIC_VECTOR (0 to 0);
+    signal pslverr    : STD_LOGIC_VECTOR (0 to 0);
+    signal penable    : STD_LOGIC;
+    signal pwrite     : STD_LOGIC;
+    signal led_go     : STD_LOGIC;
+    signal led_d0     : STD_LOGIC_VECTOR (7 downto 0);
+    signal led_d1     : STD_LOGIC_VECTOR (7 downto 0);
+    signal m4_stat    : STD_LOGIC_VECTOR (31 downto 0);
+    signal led44      : STD_LOGIC_VECTOR (7 downto 0);
 begin
     clocks: entity work.clk65
         port map ( CLK     => CLK,
@@ -191,7 +218,29 @@ begin
                    de       => de,
                    score_lo => score_lo,
                    ps_val   => ps_val,
+                   led_go   => led_go,
+                   led_d0   => led_d0,
+                   led_d1   => led_d1,
+                   m4_stat  => m4_stat,
+                   led44    => led44,
                    stat     => stat );
+
+    ---------------------------------------------------------------- PS 經 APB 寫的 2 個暫存器
+    regs: entity work.apb_regs
+        port map ( PCLK    => pix_clk,
+                   PRESETn => locked,
+                   PSEL    => psel(0),
+                   PENABLE => penable,
+                   PWRITE  => pwrite,
+                   PADDR   => paddr,
+                   PWDATA  => pwdata,
+                   PRDATA  => prdata,
+                   PREADY  => pready(0),
+                   PSLVERR => pslverr(0),
+                   status  => m4_stat,
+                   reg0    => led_d0,
+                   reg1    => led_d1,
+                   wr      => led_go );
 
     ---------------------------------------------------------------- Zynq PS 的硬體 I2C
     -- EMIO: _T = 0 表示 PS 要推這條線, 推的值是 _O; I2C 的控制器只會推 0
@@ -236,7 +285,17 @@ begin
                    ps_i2c1_scl_t     => p1_scl_t,
                    ps_i2c1_sda_i     => p_sda_i,
                    ps_i2c1_sda_o     => p1_sda_o,
-                   ps_i2c1_sda_t     => p1_sda_t );
+                   ps_i2c1_sda_t     => p1_sda_t,
+                   apb_clk           => pix_clk,
+                   apb_resetn        => locked,
+                   apb_paddr         => paddr,
+                   apb_penable       => penable,
+                   apb_prdata        => prdata,
+                   apb_pready        => pready,
+                   apb_psel          => psel,
+                   apb_pslverr       => pslverr,
+                   apb_pwdata        => pwdata,
+                   apb_pwrite        => pwrite );
 
     conv: entity work.hdmi_422
         port map ( CLK  => pix_clk,
@@ -284,7 +343,8 @@ begin
     hdmi_vs  <= hvs     when vid_en = '1' else 'Z';
 
     -- LED 頁只是給人看的, 直接用開關不必同步
-    led <= ps_val   when sw(5) = '1' else
+    led <= led44    when sw(5) = '1' and sw(4) = '1' else
+           ps_val   when sw(5) = '1' else
            score_lo when sw(4) = '0' else
            hpd & cfg_ok & stat & locked;
 end Behavioral;

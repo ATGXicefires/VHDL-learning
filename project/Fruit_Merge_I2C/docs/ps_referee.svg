@@ -21,7 +21,7 @@
   <rect x="60" y="210" width="260" height="70" rx="8" fill="#fce7f3" stroke="#db2777" stroke-width="1.2"/>
   <text x="190" y="233" text-anchor="middle" font-weight="bold" fill="#1f2937">I2C1 = slave 0x50</text>
   <text x="190" y="252" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">收 M3 寫的 4 byte（分數）</text>
-  <text x="190" y="269" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">M3 讀 → 回老師打的值</text>
+  <text x="190" y="269" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">M3 讀 → 回終端機打的值</text>
   <rect x="60" y="292" width="260" height="56" rx="8" fill="#ffffff" stroke="#9ca3af" stroke-width="1.2"/>
   <text x="190" y="315" text-anchor="middle" font-weight="bold" fill="#1f2937">ps_app/main.c</text>
   <text x="190" y="334" text-anchor="middle" font-size="12" fill="#4b5563">bare metal，直接設定控制器暫存器</text>

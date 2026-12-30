@@ -10,6 +10,7 @@
 --   多 master 的三件事 (I2C 規格 3.1.7 / 3.1.8):
 --   1. 匯流排空閒才開始: 自己監看 START / STOP (bus_busy), 看到 STOP 後再空一段 (1/4 bit) 才送 START
 --      兩個 master 剛好同一拍 go 時, 會在同一拍送出 START, 接下來靠 2、3 分出勝負
+--      決定送 START 到 SDA 真的拉低還有 2 個 QUARTER, 這段時間也要繼續看: 別人先走就退回去等
 --   2. 時脈同步: SCL 是 wired-AND, 誰拉低都算低; 所以
 --      放開 SCL 後要等 SCL 真的變高才開始數高電位時間 (hold), 也順便支援 slave 的 clock stretching;
 --      高電位期間看到 SCL 被別人拉低, 就跟著提早進低電位 (early)
@@ -214,6 +215,8 @@ begin
 
     nxt <= ST_WAIT  when state = ST_IDLE and go = '1' else
            ST_START when state = ST_WAIT and free_cnt = QUARTER - 1 and bus_busy = '0' else
+           -- 還沒拉低 SDA 之前別人先送了 START: 退回去等, 不然會在對方送位址時把 SDA 拉低
+           ST_WAIT  when state = ST_START and rs = '0' and qph(1) = '0' and bus_busy = '1' else
            ST_TX    when state = ST_START and step = '1' else
            ST_LOST  when state = ST_TX and smp = '1' and tx_sh(7) = '1' and sda_f = '0' else
            ST_TACK  when state = ST_TX and step = '1' and bitcnt = 7 else

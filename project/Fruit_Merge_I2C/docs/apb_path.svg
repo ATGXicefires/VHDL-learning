@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" font-family="'Microsoft JhengHei','Noto Sans TC',sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+  </defs>
+  <text x="20" y="32" font-size="18" font-weight="bold" fill="#1f2937">PS 寫暫存器 → 自己的 I2C master → slave → LED</text>
+  <text x="20" y="54" font-size="12" fill="#6b7280">粉紅 = Xilinx 的（PS、IP）　藍 = 自己寫的 VHDL　所有方框都在同一顆 XC7Z020 裡，I2C 匯流排經 JA2 的杜邦線</text>
+
+  <!-- PS -->
+  <rect x="20" y="76" width="190" height="120" rx="8" fill="#fdf2f8" stroke="#db2777" stroke-width="1.5"/>
+  <text x="115" y="100" text-anchor="middle" font-weight="bold" fill="#9d174d">PS（ARM）</text>
+  <text x="115" y="122" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">ps_app/main.c</text>
+  <text x="115" y="142" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">L5A → *0x43C00000 = 5A</text>
+  <text x="115" y="160" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#4b5563">B   → *0x43C00004 ^= 1</text>
+  <text x="115" y="182" text-anchor="middle" font-size="12" fill="#4b5563">CPU 一個 store</text>
+
+  <!-- bridge -->
+  <line x1="210" y1="136" x2="256" y2="136" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="233" y="128" text-anchor="middle" font-size="11" fill="#374151">AXI GP0</text>
+  <rect x="258" y="76" width="190" height="120" rx="8" fill="#fdf2f8" stroke="#db2777" stroke-width="1.5"/>
+  <text x="353" y="100" text-anchor="middle" font-weight="bold" fill="#9d174d">Xilinx IP</text>
+  <text x="353" y="124" text-anchor="middle" font-size="12" fill="#4b5563">SmartConnect</text>
+  <text x="353" y="140" text-anchor="middle" font-size="12" fill="#4b5563">AXI3 → AXI4-Lite</text>
+  <text x="353" y="164" text-anchor="middle" font-size="12" fill="#4b5563">AXI APB Bridge</text>
+  <text x="353" y="180" text-anchor="middle" font-size="12" fill="#4b5563">AXI4-Lite → APB3</text>
+
+  <!-- apb_regs -->
+  <line x1="448" y1="136" x2="494" y2="136" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="471" y="128" text-anchor="middle" font-size="11" fill="#374151">APB</text>
+  <rect x="496" y="76" width="210" height="120" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="601" y="100" text-anchor="middle" font-weight="bold" fill="#1e3a8a">apb_regs（APB slave）</text>
+  <text x="512" y="122" font-size="12" font-family="Consolas,monospace" fill="#1f2937">0x00 REG0  LED 值</text>
+  <text x="512" y="140" font-size="12" font-family="Consolas,monospace" fill="#1f2937">0x04 REG1  模式 (閃爍)</text>
+  <text x="512" y="158" font-size="12" font-family="Consolas,monospace" fill="#6b7280">0x08 STAT  忙 / NACK / 次數</text>
+  <text x="512" y="176" font-size="12" font-family="Consolas,monospace" fill="#6b7280">0x0C ID    41504231</text>
+
+  <!-- M4 -->
+  <line x1="706" y1="136" x2="752" y2="136" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="729" y="128" text-anchor="middle" font-size="11" fill="#374151">wr</text>
+  <rect x="754" y="76" width="186" height="120" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="847" y="100" text-anchor="middle" font-weight="bold" fill="#1e3a8a">M4（I2C master）</text>
+  <text x="847" y="124" text-anchor="middle" font-size="12" font-family="Consolas,monospace" fill="#1f2937">W 0x44 [00][REG0][REG1]</text>
+  <text x="847" y="146" text-anchor="middle" font-size="12" fill="#4b5563">PS 寫了才送</text>
+  <text x="847" y="164" text-anchor="middle" font-size="12" fill="#4b5563">仲裁輸了就重送</text>
+  <text x="847" y="182" text-anchor="middle" font-size="12" fill="#4b5563">fm_masters.vhd</text>
+
+  <!-- bus -->
+  <line x1="847" y1="196" x2="847" y2="262" stroke="#374151" stroke-width="2"/>
+  <rect x="20" y="262" width="920" height="14" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+  <text x="490" y="256" text-anchor="middle" font-size="13" fill="#92400e">I2C 匯流排　SCL / SDA（JA2-19 / 21 ⇄ 23 / 24，M1 M2 M3、0x42 0x43、PS I2C0 / I2C1 也在上面）</text>
+
+  <!-- PS I2C0 read-back -->
+  <line x1="115" y1="196" x2="115" y2="262" stroke="#db2777" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <text x="124" y="214" font-size="12" fill="#9d174d">PS I2C0 讀回 0x44</text>
+  <text x="124" y="230" font-size="12" fill="#9d174d">確認真的送到了</text>
+
+  <!-- slave 0x44 -->
+  <line x1="601" y1="276" x2="601" y2="318" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="496" y="320" width="210" height="110" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="601" y="344" text-anchor="middle" font-weight="bold" fill="#1e3a8a">LED slave 0x44</text>
+  <text x="512" y="366" font-size="12" font-family="Consolas,monospace" fill="#1f2937">0x00  LED 值</text>
+  <text x="512" y="384" font-size="12" font-family="Consolas,monospace" fill="#1f2937">0x01  模式 (bit 0 閃爍)</text>
+  <text x="512" y="402" font-size="12" font-family="Consolas,monospace" fill="#6b7280">0x1F  ID 4C</text>
+  <text x="512" y="420" font-size="12" fill="#4b5563">fm_led_slave.vhd</text>
+
+  <!-- LED -->
+  <line x1="706" y1="375" x2="752" y2="375" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="754" y="320" width="186" height="110" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="847" y="344" text-anchor="middle" font-weight="bold" fill="#14532d">LD7..LD0</text>
+  <text x="847" y="368" text-anchor="middle" font-size="12" fill="#4b5563">SW5 + SW4 撥上</text>
+  <text x="847" y="390" text-anchor="middle" font-size="12" fill="#4b5563">螢幕：APB M4 W44</text>
+  <text x="847" y="408" text-anchor="middle" font-size="12" fill="#4b5563">LED xx MODE m</text>
+
+  <!-- note -->
+  <text x="20" y="344" font-size="12" fill="#374151">APB 一筆 = 2 拍：</text>
+  <text x="20" y="362" font-size="12" fill="#374151">SETUP（PSEL=1）擺好位址 / 資料</text>
+  <text x="20" y="380" font-size="12" fill="#374151">ACCESS（PENABLE=1）寫進暫存器</text>
+  <text x="20" y="398" font-size="12" fill="#374151">PREADY 一直是 1，不用等</text>
+  <text x="20" y="424" font-size="12" fill="#6b7280">AXI / APB 時脈 = 65 MHz 像素時脈（PL 給 PS 的 GP0_ACLK）</text>
+  <text x="20" y="442" font-size="12" fill="#6b7280">和 fm_core 同一個時脈，不用跨時脈</text>
+</svg>

@@ -5,6 +5,8 @@
 --   2. 同一個位置再放一顆 2 級: 要合成 1 次 (merge_lv = 2), 箱子裡只剩 1 顆 3 級的
 --   3. 在不同位置放 14 顆大小不一的: 每一顆都在牆內, 兩兩重疊不超過 TOL 像素 (堆疊穩定)
 --   4. clear 後箱子要清空
+--   5. 重力從 port 來 (上板時是 M3 從 PS 讀回的值): 同樣放一顆、走 20 步, 重力 15 要比重力 1 掉得遠很多;
+--      重力 15 時再堆 14 顆, 一樣要在牆內、重疊不超過 TOL (重力大, 往下壓的力量也大)
 --   全部通過印 "fm_phys_tb PASS"
 ----------------------------------------------------------------------------------
 
@@ -25,6 +27,7 @@ architecture Behavioral of fm_phys_tb is
     signal RST      : STD_LOGIC := '0';
     signal done     : boolean := false;
     signal step     : STD_LOGIC := '0';
+    signal gravity  : unsigned (3 downto 0) := to_unsigned(GRAV, 4);
     signal clear    : STD_LOGIC := '0';
     signal spawn    : STD_LOGIC := '0';
     signal spawn_x  : unsigned (9 downto 0) := (others => '0');
@@ -42,7 +45,7 @@ architecture Behavioral of fm_phys_tb is
     signal max_clk  : integer := 0;
 begin
     uut: entity work.fm_phys
-        port map ( CLK => CLK, RST => RST, step => step, snap => step, clear => clear,
+        port map ( CLK => CLK, RST => RST, step => step, gravity => gravity, snap => step, clear => clear,
                    spawn => spawn, spawn_x => spawn_x, spawn_lv => spawn_lv,
                    busy => busy, merge => merge, merge_lv => merge_lv, danger => danger, full => full,
                    sx => sx, sy => sy, slv => slv, son => son );
@@ -89,6 +92,7 @@ begin
         variable dx, dy : real;
         variable ovl    : real;
         variable worst  : real;
+        variable y_lo   : integer;
 
         procedure check(ok : boolean; msg : string) is
             begin
@@ -135,6 +139,51 @@ begin
             end loop;
             return c;
         end function;
+
+        procedure clear_box is
+            begin
+                wait until CLK'event and CLK = '1';
+                clear <= '1';
+                wait until CLK'event and CLK = '1';
+                clear <= '0';
+                run_steps(1);
+            end procedure;
+
+        -- 在不同位置放 14 顆大小不一的: 少數會合成, 其他要堆好不互相陷進去, 也不能跑出牆外
+        procedure stack_test(tag : string) is
+            begin
+                for k in 0 to 13 loop
+                    drop(BOX_L + 40 + (k * 97) mod 320, (k * 3) mod 5);
+                    run_steps(25);
+                end loop;
+                run_steps(250);
+                cnt   := count_on(son);
+                worst := 0.0;
+                report tag & ": " & integer'image(cnt) & " fruits, " & integer'image(merges) & " merges, " &
+                       "longest step " & integer'image(max_clk) & " CLK" severity note;
+                for a in 0 to NSLOT - 1 loop
+                    if son(a) = '1' then
+                        check(to_integer(sx(a)) - RADIUS(to_integer(slv(a))) >= BOX_L - 1 and
+                              to_integer(sx(a)) + RADIUS(to_integer(slv(a))) <= BOX_R + 1 and
+                              to_integer(sy(a)) + RADIUS(to_integer(slv(a))) <= BOX_F + 1,
+                              tag & ": fruit " & integer'image(a) & " outside the box");
+                        for b in a + 1 to NSLOT - 1 loop
+                            if son(b) = '1' then
+                                dx  := real(to_integer(sx(a)) - to_integer(sx(b)));
+                                dy  := real(to_integer(sy(a)) - to_integer(sy(b)));
+                                ovl := real(RADIUS(to_integer(slv(a))) + RADIUS(to_integer(slv(b)))) -
+                                       sqrt(dx * dx + dy * dy);
+                                if ovl > worst then
+                                    worst := ovl;
+                                end if;
+                            end if;
+                        end loop;
+                    end if;
+                end loop;
+                report tag & ": worst overlap " & integer'image(integer(worst * 10.0)) & " / 10 px" severity note;
+                check(worst <= real(TOL), tag & ": overlap too large");
+                check(max_clk < 200000, tag & ": step too long");
+            end procedure;
         begin
             wait for CLK_PERIOD * 5;
             RST <= '1';
@@ -163,45 +212,26 @@ begin
             end loop;
 
             -- 3. 堆疊: 等級交錯排, 少數會合成, 其他要堆好不互相陷進去
-            for k in 0 to 13 loop
-                drop(BOX_L + 40 + (k * 97) mod 320, (k * 3) mod 5);
-                run_steps(25);
-            end loop;
-            run_steps(250);
-            cnt   := count_on(son);
-            worst := 0.0;
-            report "3: " & integer'image(cnt) & " fruits, " & integer'image(merges) & " merges, " &
-                   "longest step " & integer'image(max_clk) & " CLK" severity note;
-            for a in 0 to NSLOT - 1 loop
-                if son(a) = '1' then
-                    check(to_integer(sx(a)) - RADIUS(to_integer(slv(a))) >= BOX_L - 1 and
-                          to_integer(sx(a)) + RADIUS(to_integer(slv(a))) <= BOX_R + 1 and
-                          to_integer(sy(a)) + RADIUS(to_integer(slv(a))) <= BOX_F + 1,
-                          "3: fruit " & integer'image(a) & " outside the box");
-                    for b in a + 1 to NSLOT - 1 loop
-                        if son(b) = '1' then
-                            dx  := real(to_integer(sx(a)) - to_integer(sx(b)));
-                            dy  := real(to_integer(sy(a)) - to_integer(sy(b)));
-                            ovl := real(RADIUS(to_integer(slv(a))) + RADIUS(to_integer(slv(b)))) -
-                                   sqrt(dx * dx + dy * dy);
-                            if ovl > worst then
-                                worst := ovl;
-                            end if;
-                        end if;
-                    end loop;
-                end if;
-            end loop;
-            report "3: worst overlap " & integer'image(integer(worst * 10.0)) & " / 10 px" severity note;
-            check(worst <= real(TOL), "3: overlap too large");
-            check(max_clk < 200000, "3: step too long");
+            stack_test("3");
 
             -- 4. 清空
-            wait until CLK'event and CLK = '1';
-            clear <= '1';
-            wait until CLK'event and CLK = '1';
-            clear <= '0';
-            run_steps(1);
+            clear_box;
             check(count_on(son) = 0, "4: clear");
+
+            -- 5. 重力: 1 = 慢慢飄, 15 = 往下衝 (上限 VMAX); 20 步後的高度要差很多
+            gravity <= to_unsigned(1, 4);
+            drop(500, 0);
+            run_steps(20);
+            y_lo := to_integer(sy(0));
+            clear_box;
+            gravity <= to_unsigned(15, 4);
+            drop(500, 0);
+            run_steps(20);
+            report "5: after 20 steps y = " & integer'image(y_lo) & " (gravity 1), " &
+                   integer'image(to_integer(sy(0))) & " (gravity 15)" severity note;
+            check(to_integer(sy(0)) > y_lo + 80, "5: gravity 15 must fall much further than gravity 1");
+            clear_box;
+            stack_test("5 gravity 15");
 
             if errors = 0 then
                 report "fm_phys_tb PASS" severity note;

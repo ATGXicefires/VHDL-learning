@@ -106,6 +106,11 @@ begin
                    de       => de,
                    score_lo => score_lo,
                    ps_val   => open,
+                   led_go   => '0',
+                   led_d0   => x"00",
+                   led_d1   => x"00",
+                   m4_stat  => open,
+                   led44    => open,
                    stat     => stat );
 
     clk_process: process

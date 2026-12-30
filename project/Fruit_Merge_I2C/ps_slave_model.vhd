@@ -2,7 +2,7 @@
 -- Module Name: ps_slave_model - Behavioral (只用在模擬)
 -- Description: Zynq PS 硬體 I2C1 (slave 0x50) 的行為模型, 照 ps_app/main.c 的用法:
 --   寫入: 收任意個 byte (沒有暫存器位址), STOP 時把前 4 個 byte 發佈到 last_wr, wr_cnt 加 1
---   讀取: 每個 byte 都回 reply (老師在終端機打的值)
+--   讀取: 每個 byte 都回 reply (終端機上打的值)
 --   學 Cadence 控制器: 被叫去讀的時候先把 SCL 拉住 STRETCH 這麼久 (等軟體把資料放進 FIFO),
 --     master 必須等 SCL 真的變高 (clock stretching) 才能讀到對的 bit
 --   present = false: 不回 ACK (PS 程式沒在跑、杜邦線沒接)

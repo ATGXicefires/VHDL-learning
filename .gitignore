@@ -8,6 +8,7 @@
 .Xil/
 *.jou
 *.log
+nlviewcommon.logfile
 *.str
 *.wdb
 xsim.dir/

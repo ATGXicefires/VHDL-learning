@@ -4,7 +4,7 @@ Usage (from the project root):
     python tools/sim.py compile
     python tools/sim.py i2c                         self-checking i2c_tb (2 masters + 2 slaves)
     python tools/sim.py phys                        self-checking fm_phys_tb (gravity, walls, merge)
-    python tools/sim.py bus                         self-checking fm_bus_tb (M1/M2/M3 + stand-ins for the PS I2C)
+    python tools/sim.py bus                         self-checking fm_bus_tb (M1..M4, 0x44, APB + stand-ins for the PS I2C)
     python tools/sim.py frame <name> [GENERIC=value ...]
     python tools/sim.py presets [name ...]
 
@@ -41,6 +41,8 @@ OPTIONAL = [
     ROOT / "fm_game.vhd",
     ROOT / "fm_scoreboard.vhd",
     ROOT / "fm_masters.vhd",
+    ROOT / "fm_led_slave.vhd",
+    ROOT / "apb_regs.vhd",
     ROOT / "i2c_sniffer.vhd",
     ROOT / "fm_spans.vhd",
     ROOT / "fm_draw.vhd",

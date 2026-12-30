@@ -8,6 +8,9 @@
 --      輸家重試成功, 而且 slave 只收到贏家的資料
 --   4. 同時叫 0x42 / 0x43: 位址的最後一個 bit 分勝負 -> 叫 0x43 的輸
 --   5. 連續讀 4 byte (repeated START)
+--   6. 錯開 3 拍開始: 時脈同步 + 仲裁
+--   7. 起跑時間差從 -4 到 +4 個 QUARTER 逐拍掃過: M4 由 PS 隨時叫出發, 和 M1 / M2 差幾拍都有可能,
+--      任何一種都不能有交易失敗, 頂多仲裁輸掉再重送
 --   全部通過印 "i2c_tb PASS"
 ----------------------------------------------------------------------------------
 
@@ -135,6 +138,9 @@ begin
     stim_process: process
         variable errors : integer := 0;
         variable d1, d2 : boolean;
+        variable r1, r2 : boolean;
+        variable arbs   : integer := 0;
+        variable v      : STD_LOGIC_VECTOR (7 downto 0);
 
         procedure check(ok : boolean; msg : string) is
             begin
@@ -291,6 +297,57 @@ begin
             wait_done(false, true);
             wait until CLK'event and CLK = '1';
             check(regs1(2) = x"77" and regs1(3) = x"88", "6: both writes landed");
+
+            -- 7. 兩邊的值每輪都不同, 上一輪留下的資料才不會被當成這一輪寫成功
+            m1_addr <= "1000010";
+            m2_addr <= "1000011";
+            m1_wlen <= to_unsigned(2, 3);
+            m2_wlen <= to_unsigned(2, 3);
+            m1_rlen <= to_unsigned(0, 3);
+            m2_rlen <= to_unsigned(0, 3);
+            for off in -4 * QUARTER to 4 * QUARTER loop
+                v := STD_LOGIC_VECTOR(to_unsigned(off + 128, 8));
+                m1_wdata <= x"04" & v & x"000000";
+                m2_wdata <= x"04" & not v & x"000000";
+                for t in 0 to 4 * QUARTER loop
+                    m1_go <= '0';
+                    m2_go <= '0';
+                    if (off >= 0 and t = 0) or (off < 0 and t = -off) then
+                        m1_go <= '1';
+                    end if;
+                    if (off <= 0 and t = 0) or (off > 0 and t = off) then
+                        m2_go <= '1';
+                    end if;
+                    wait until CLK'event and CLK = '1';
+                end loop;
+                m1_go <= '0';
+                m2_go <= '0';
+                wait_done(true, true);
+                r1 := m1_lost = '1';
+                r2 := m2_lost = '1';
+                check((r1 or m1_nack = '0') and (r2 or m2_nack = '0'), "7: NACK at offset " & integer'image(off));
+                check(not (r1 and r2), "7: both lost at offset " & integer'image(off));
+                if r1 or r2 then
+                    arbs := arbs + 1;
+                    if r1 then
+                        m1_go <= '1';
+                    end if;
+                    if r2 then
+                        m2_go <= '1';
+                    end if;
+                    wait until CLK'event and CLK = '1';
+                    m1_go <= '0';
+                    m2_go <= '0';
+                    wait_done(r1, r2);
+                end if;
+                wait for CLK_PERIOD * 2;
+                wait until CLK'event and CLK = '1';
+                check(regs1(4) = v and regs2(4) = not v, "7: data wrong at offset " & integer'image(off));
+                wait for CLK_PERIOD * 4 * QUARTER;
+                wait until CLK'event and CLK = '1';
+            end loop;
+            report "7: arbitrations " & integer'image(arbs) severity note;
+            check(arbs > 0, "7: sweep never produced an arbitration");
 
             wait for CLK_PERIOD * 100;
             check(scl_i = '1' and sda_i = '1', "bus must be released at the end");

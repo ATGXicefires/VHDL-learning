@@ -42,6 +42,7 @@ entity fm_draw is
            bus_err   : in  STD_LOGIC;
            ps_err    : in  STD_LOGIC;
            sw        : in  STD_LOGIC_VECTOR (5 downto 0);
+           apb_err   : in  STD_LOGIC;
            blink     : in  STD_LOGIC;
            dyn       : in  STD_LOGIC_VECTOR (103 downto 0);
            dyn2      : in  STD_LOGIC_VECTOR (31 downto 0);
@@ -110,7 +111,7 @@ architecture Behavioral of fm_draw is
 
     -- 小字 (8x8 格, 128 x 96 格)
     -- 左邊 (第 40 欄以前): 第 12..52 列是等級表, 第 56..72 列是開關和按鈕說明; 其他依列查, 右邊欄從第 93 欄開始
-    function l1_text(row, col : integer; loop_on, err, ps_err, lost, hold : STD_LOGIC) return character is
+    function l1_text(row, col : integer; loop_on, err, ps_err, apb_err, lost, hold : STD_LOGIC) return character is
     begin
         if row >= 12 and row <= 72 and col < 40 then
             case row is
@@ -122,7 +123,7 @@ architecture Behavioral of fm_draw is
                 when 60 => return pick("SW2 STAGGER M2", 2, col);
                 when 62 => return pick("SW3 LOOP", 2, col);
                 when 64 => return pick("SW4 LED STATUS", 2, col);
-                when 66 => return pick("SW5 LED PS VALUE", 2, col);
+                when 66 => return pick("SW5 LED PS  +SW4 APB", 2, col);
                 when 68 => return pick("L R  MOVE", 2, col);
                 when 70 => return pick("C    DROP", 2, col);
                 when 72 => return pick("U    RESTART", 2, col);
@@ -140,9 +141,9 @@ architecture Behavioral of fm_draw is
             when 50 => return pick("NACK          rstu", 93, col);
             when 52 =>
                 if ps_err = '1' then
-                    return pick("PS SLAVE 50  NO ACK", 93, col);
+                    return pick("PS SLAVE 50  NO ACK  GRAVITY w", 93, col);
                 end if;
-                return pick("PS SLAVE 50 SAYS []", 93, col);
+                return pick("PS SLAVE 50 SAYS []  GRAVITY w", 93, col);
             when 54 => return pick("PS REMOTE CMDS   ^`", 93, col);
             when 56 =>
                 if loop_on = '1' then
@@ -158,11 +159,16 @@ architecture Behavioral of fm_draw is
             when 63 => return pick("PC KEYS VIA PS I2C0", 93, col);
             when 65 => return pick("A D  MOVE   SPACE DROP", 93, col);
             when 67 => return pick("R    RESTART", 93, col);
+            when 70 =>
+                if apb_err = '1' then
+                    return pick("APB M4 W44  NO ACK", 93, col);
+                end if;
+                return pick("APB M4 W44  LED xy MODE z", 93, col);
             when 74 =>
                 if col < 64 then
                     return pick("I2C BUS   SCL = JA2-19   SDA = JA2-21", 1, col);
                 end if;
-                return pick("M1 W42  M2 R42 W43  M3 W50 R50", 66, col);
+                return pick("M1 W42  M2 R42 W43  M3 W50 R50  M4 W44", 66, col);
             when 77 => return pick("SCL", 0, col);
             when 81 => return pick("SDA", 0, col);
             when 86 =>
@@ -359,7 +365,7 @@ begin
         end process;
 
     ---------------------------------------------------------------- 第 1 拍: 字元
-    ch1 <= l1_text(row1, col1, sw(3), bus_err, ps_err, cap_lost, sw(0));
+    ch1 <= l1_text(row1, col1, sw(3), bus_err, ps_err, apb_err, cap_lost, sw(0));
     ch2 <= l2_text(row2, col2, over);
 
     -- byte 標籤: 位址 byte 顯示「7 bit 位址 hex + W/R」, 資料 byte 顯示 hex; 沒有 ACK 再加 N
@@ -429,6 +435,8 @@ begin
                x"777"                                    when row1 >= 56 and row1 <= 66 and col1 < 40 else
                x"DDD"                                    when col1 < 40 and row1 < 74 else
                x"F44"                                    when row1 = 52 and ps_err = '1' else
+               x"F44"                                    when row1 = 70 and apb_err = '1' else
+               x"FC4"                                    when row1 = 70 else
                C_PS                                      when row1 = 46 or row1 = 52 or row1 = 54 or row1 = 58 or
                                                               (row1 >= 63 and row1 <= 67) else
                x"6F6"                                    when row1 = 56 else

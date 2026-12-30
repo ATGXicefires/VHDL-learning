@@ -3,7 +3,8 @@
 -- Description: 合成水果的物理引擎: 最多 NSLOT 顆圓, 重力、牆、互相推開, 同等級相碰就合成
 --   每個 step (frame_tick) 從頭到尾依序做一次, 一個 CLK 只處理 1 顆或 1 對, 全部共用同一組加法器 / 乘法器:
 --     1. SPAWN  有放下要求就放進第一個空位
---     2. INT    Verlet 積分: v = pos - old (不另外存速度), v 減掉 1/16 (阻尼), vy 加重力, old = pos, pos += v
+--     2. INT    Verlet 積分: v = pos - old (不另外存速度), v 減掉 1/16 (阻尼), vy 加重力 gravity, old = pos, pos += v
+--               gravity 從外面來 (fm_core: M3 經 I2C 從 PS slave 0x50 讀回的值), 所以在終端機打的值會改變水果落下的快慢
 --     3. 重複 ITER 次: WALL (夾回箱子裡) + 所有配對 (i < j) 的碰撞, 最後再 WALL 一次
 --        配對: 先比 |dx|、|dy| 快速排除 -> 算 d^2 和 R^2 比 -> 有重疊:
 --          同等級: 合成 (中點、等級 +1、速度歸零, j 消失); 最大級 + 最大級 = 兩顆都消失 (給大獎)
@@ -27,6 +28,7 @@ entity fm_phys is
     Port ( CLK      : in  STD_LOGIC;
            RST      : in  STD_LOGIC;
            step     : in  STD_LOGIC;
+           gravity  : in  unsigned (3 downto 0);                     -- 重力, 1/16 像素 / frame^2
            snap     : in  STD_LOGIC;
            clear    : in  STD_LOGIC;
            spawn    : in  STD_LOGIC;
@@ -372,7 +374,7 @@ begin
     vx  <= resize(ci_px, 17) - resize(ci_ox, 17);
     vy  <= resize(ci_py, 17) - resize(ci_oy, 17);
     vxd <= damp(vx);
-    vyd <= damp(vy) + GRAV;
+    vyd <= damp(vy) + resize(signed('0' & gravity), 17);
     -- 限速: 推開量很大時 (例如大顆合成在一堆小顆中間) 才不會把旁邊的彈飛出箱子
     nvx <= to_signed(VMAX, 17) when vxd > VMAX else to_signed(-VMAX, 17) when vxd < -VMAX else vxd;
     nvy <= to_signed(VMAX, 17) when vyd > VMAX else to_signed(-VMAX, 17) when vyd < -VMAX else vyd;

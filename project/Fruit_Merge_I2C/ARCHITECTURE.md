@@ -1,8 +1,8 @@
 # Fruit_Merge_I2C 架構
 
-LAB 8 的 I2C 實驗。匯流排上有自己寫的 3 個 master、2 個 slave，同一塊板子上用 JA2 的腳位加杜邦線連成一條真正的 open-drain 匯流排；遊戲（合成水果）、記分板、螢幕上的波形都是這條匯流排的使用者。
+LAB 8 的 I2C 實驗。匯流排上有自己寫的 4 個 master、3 個 slave，同一塊板子上用 JA2 的腳位加杜邦線連成一條真正的 open-drain 匯流排；遊戲（合成水果）、記分板、螢幕上的波形都是這條匯流排的使用者。
 
-為了證明這真的是標準 I2C，匯流排上還接了 **Zynq PS 的兩個硬體 I2C 控制器**（Xilinx 做在晶片裡的 Cadence IP，不是自己寫的）當第三方裁判，見第 2.1 節。
+為了證明這真的是標準 I2C，匯流排上還接了 **Zynq PS 的兩個硬體 I2C 控制器**（Xilinx 做在晶片裡的 Cadence IP，不是自己寫的）當第三方裁判，見第 2.1 節。PS 也能經 AXI APB Bridge 寫自己寫的 APB 暫存器，讓 master M4 把值送到 LED slave 0x44，見第 2.2 節。
 
 `fm_top` 只負責時脈、腳位和 HDMI 輸出。HDMI 部分直接沿用 Pong_HDMI / VGA_Screen 上板驗證過的模組，ADV7511 的設定走的是另一條 I2C，和 LAB 8 的匯流排無關。其餘全部在 `fm_core`，整個設計只有一個 65 MHz 像素時脈域。操作、接線、規則見 [README.md](README.md)。
 
@@ -35,9 +35,9 @@ LAB 8 的 I2C 實驗。匯流排上有自己寫的 3 個 master、2 個 slave，
 自己寫的 master 只和自己寫的 slave 講話時，從外面看無法判定線上跑的是不是 I2C，任何自創協定都能做出一樣的效果。所以另外找一個**照 I2C 規格做、但不是自己寫的**對象：同一顆 XC7Z020 的 PS 裡有兩個硬體 I2C 控制器。
 
 - **I2C0 當 master，驗證自己的 slave**：每秒讀 0x42 的 ID（`A5`）和分數、0x43 的 ID（`5C`），印到終端機。電腦鍵盤的按鍵寫進 0x42 的 `0x01`（遠端指令），水果真的會動。
-- **I2C1 當 slave 0x50，驗證自己的 master**：新增的 M3 每個 frame 把 M2 讀到的 4 byte 寫給它，再讀回 1 byte。回的值由老師在終端機打，FPGA 事先不可能知道。撥 SW5，LED 就顯示這個值。
+- **I2C1 當 slave 0x50，驗證自己的 master**：新增的 M3 每個 frame 把 M2 讀到的 4 byte 寫給它，再讀回 1 byte。回的值是在終端機上打的，FPGA 事先不可能知道。撥 SW5，LED 就顯示這個值。這個值的低 4 bit 也是物理引擎的重力（`fm_core` 算出 `gravity` 接到 `fm_phys` 的 `gravity` port，`0` 代表預設 `GRAV`），所以自己的 master 讀到的外部資料會直接改變遊戲。
 - **接線**：兩個控制器走 EMIO 進 PL，在 `fm_top` 依 `_T` / `_O` 併成同一組 open-drain 腳位 JA2-26 / 28，再用杜邦線接到 19 / 21。PS 不經過 SW3 的內部迴路，一定要靠實體的線；拔掉線，終端機會立刻報 NACK。
-- **block design 只放 `processing_system7`**：I2C0 / I2C1 走 EMIO，UART1 給終端機，不用 AXI、不用 FCLK，PL 仍然只用自己的時脈。`fm_top` 直接實例化 `ps_bd`，不用 wrapper：wrapper 會替每個 I2C 自動放 IOBUF，兩個控制器就沒辦法併到同一組腳位。
+- **block design**：`processing_system7`（I2C0 / I2C1 走 EMIO，UART1 給終端機）加上第 2.2 節的 AXI APB Bridge；不用 FCLK，PL 仍然只用自己的時脈。`fm_top` 直接實例化 `ps_bd`，不用 wrapper：wrapper 會替每個 I2C 自動放 IOBUF，兩個控制器就沒辦法併到同一組腳位。
 - **M3 的寫和讀分成兩筆交易**（中間有 STOP）：PS 那邊靠 STOP（COMP 中斷）分辨一筆寫入結束。M3 在 frame 的 1/4 處才出發，平常不和 M1 / M2 撞，但和 PS 自己的 master 仍然可能真的仲裁。
 - **0x50 的 NACK 不算遊戲錯誤**：PS 程式沒在跑、PS 的線沒接時，只有 `m3_nack` 亮，螢幕顯示 `PS SLAVE 50 NO ACK`；遊戲和 `NACK` 計數照常。
 - **遠端指令另開 0x01**：M1 每個 frame 都會把 0x00 蓋成實體按鈕，PS 寫進 0x00 的值撐不到下一個 tick。0x01 寫一次就當作「按住 `RHOLD` 個 tick」，和實體按鈕 OR 起來；鍵盤按住不放時會一直重送，游標就連續移動。
@@ -48,6 +48,18 @@ LAB 8 的 I2C 實驗。匯流排上有自己寫的 3 個 master、2 個 slave，
   - I2C1 = slave：不用中斷，主迴圈和 I2C0 的每個等待迴圈都呼叫 `slave_service()`。被讀時控制器會拉住 SCL 等資料，幾 µs 內就補上。讀寫方向看 SR 的 `RXRW`，流程同 Linux `i2c-cadence` 的 slave 模式。
   - CR 的 `NEA` 一定要設成 1（7 bit 位址），不然 slave 會等 10 bit 位址，永遠不理 0x50。
   - 模擬時用 `ps_slave_model.vhd` 代替 I2C1（連被讀時拉住 SCL 都學），`fm_bus_tb` 再用一個 `i2c_master` 代替 I2C0。
+
+### 2.2 PS 寫暫存器：APB → M4 → LED slave 0x44
+
+![APB 路徑](docs/apb_path.svg)
+
+- **為什麼是 APB**：APB 是 ARM AMBA 給低速周邊暫存器的匯流排（PS 自己的 I2C、UART 也掛在 APB 上）。沒有 pipeline、沒有 burst，一筆固定 2 拍，slave 端只要「`PSEL and PENABLE and PWRITE` 時依 `PADDR` 存 `PWDATA`」。比 AXI4-Lite 的 5 個通道簡單很多。
+- **block design**：`M_AXI_GP0`（AXI3）→ SmartConnect（轉 AXI4-Lite）→ AXI APB Bridge（1 個 APB slave）→ 對外的 `apb_*` 腳。`fm_top` 直接把它接到 `apb_regs`，位址 `0x43C0_0000`、4 KB。
+- **時脈 / 重置**：GP0 的 `ACLK` 由 PL 給，接 65 MHz `pix_clk`。所以 bridge、`apb_regs`、`fm_core` 都在同一個時脈域，`wr` / `reg0` / `reg1` 直接進 `fm_masters`，不用跨時脈。重置只接 MMCM 的 `locked`，不接 SW7：SW7 撥下時 bridge 照樣回應，PS 的 CPU 不會卡在等 AXI 回應的 store 上。
+- **`apb_regs`**：REG0、REG1 可讀寫，STAT（M4 忙、上次 NACK、成功次數）、ID（`0x41504231`）唯讀。`PREADY` 一直是 1，`PSLVERR` 一直是 0。只看 `PADDR(3 downto 2)`，bridge 已經用高位元選好 slave。寫入的下一拍才送出 `wr`，這時 REG0 / REG1 已是新值。
+- **M4（`fm_masters`）**：`wr` 設 `pend4`，M4 空閒時就 `go`，送 `W 0x44 [00][REG0][REG1]`，兩邊的暫存器保持一樣。M4 送到一半 PS 又寫，`pend4` 留著，送完再送一次最新的值。M4 不跟 frame 走，PS 寫的時間是任意的；和 M1 / M2 撞到就靠仲裁（0x44 的位址比 0x42 大，所以 M4 輸），輸了直接再 `go`。
+- **`fm_led_slave`（0x44）**：用同一個 `i2c_slave`，2 個暫存器。暫存器 1 的 bit 0 = 1 時，LED 跟著 frame 計數的第 5 位閃（約 1 Hz）。SW5 + SW4 撥上時 LED 顯示它。
+- **PS 程式**：寫 REG0 / REG1（一個 C 的 store 就是一筆 AXI 寫），輪詢 STAT 的 bit 0 等 M4 送完，再用 I2C0 讀回 0x44 的兩個暫存器比對。`fm_bus_tb` 用一個 procedure 直接送 APB 傳輸，測同一條路。
 
 ## 3. i2c_master
 
@@ -63,6 +75,7 @@ LAB 8 的 I2C 實驗。匯流排上有自己寫的 3 個 master、2 個 slave，
 ### 多 master 的三件事
 
 1. **匯流排空閒才開始**：master 自己監看 START / STOP（`bus_busy`）。看到 STOP 後還要再空 1/4 bit（`free_cnt`）才送 START，這也是規格的 bus free time。
+   - 決定送 START 到 SDA 真的拉低，中間還有 2 個 1/4 bit。這段時間也繼續看匯流排，別人先走就退回 WAIT。M4 由 PS 隨時叫出發，和 M1 / M2 差幾拍都有可能；少了這條，晚到的一方會在對方送位址時把 SDA 拉低，弄壞那個 byte。`i2c_tb` 第 7 項把時間差逐拍掃過，驗證這條規則。
    - `bus_busy` 有逾時 `TOUT`（約 1 ms 沒有 SCL 邊緣就當作空閒），交易做到一半被拔線也不會永遠卡住。
 2. **時脈同步**（SCL 是 wired-AND）：
    - `hold`：qph 1 放開 SCL 後，SCL 還是低就不數。可能是別的 master 還沒放，也可能是 slave 在拉長。
@@ -134,17 +147,19 @@ LAB 8 的 I2C 實驗。匯流排上有自己寫的 3 個 master、2 個 slave，
 
 | 模組 | 檔案 | 角色 |
 |---|---|---|
-| `fm_top` | `fm_top.vhd` | 頂層：MMCM、JA2 I2C 腳位、PS（`ps_bd`）的 EMIO I2C、HDMI、LED 頁 |
-| `ps_bd` | `tools/create_project.tcl` 產生 | block design，只有 Zynq PS |
-| PS 程式 | `ps_app/main.c` | I2C0 master、I2C1 slave 0x50、終端機 |
+| `fm_top` | `fm_top.vhd` | 頂層：MMCM、JA2 I2C 腳位、PS（`ps_bd`）的 EMIO I2C、APB、HDMI、LED 頁 |
+| `ps_bd` | `tools/create_project.tcl` 產生 | block design：Zynq PS + SmartConnect + AXI APB Bridge |
+| `apb_regs` | `apb_regs.vhd` | APB slave：PS 寫的 REG0 / REG1、STAT、ID |
+| PS 程式 | `ps_app/main.c` | I2C0 master、I2C1 slave 0x50、APB 寫暫存器、終端機 |
 | `fm_core` | `fm_core.vhd` | 65 MHz 核心：匯流排接線（含內部迴路）、遊戲節拍、各模組 |
 | `i2c_filter` | `i2c_filter.vhd` | I2C 輸入同步 + 濾波 |
 | `i2c_master` | `i2c_master.vhd` | 通用 master：多 master 時脈同步、仲裁、repeated START |
 | `i2c_slave` | `i2c_slave.vhd` | 通用 slave：暫存器介面、位址自動遞增、逾時放開 |
 | `i2c_sniffer` | `i2c_sniffer.vhd` | 被動監聽、解碼、波形記憶體（雙緩衝） |
-| `fm_masters` | `fm_masters.vhd` | M1 控制器、M2 記分橋、M3 PS 橋、重試與統計 |
+| `fm_masters` | `fm_masters.vhd` | M1 控制器、M2 記分橋、M3 PS 橋、M4 APB 橋、重試與統計 |
 | `fm_game` | `fm_game.vhd` | slave 0x42：遊戲規則、遠端指令 |
 | `fm_scoreboard` | `fm_scoreboard.vhd` | slave 0x43：記分板 |
+| `fm_led_slave` | `fm_led_slave.vhd` | slave 0x44：LED 板（2 個暫存器） |
 | `fm_phys` | `fm_phys.vhd` | 物理引擎 |
 | `fm_bcd` | `fm_bcd.vhd` | 分數轉十進位 |
 | `fm_spans` | `fm_spans.vhd` | 每條掃描線的圓區間 |

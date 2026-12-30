@@ -4,8 +4,10 @@
 --   和 fm_top 分開, testbench 才能直接給像素時脈、自己模擬 JA2 上的跳線, 不用模擬 MMCM
 --
 --   I2C 匯流排分兩側, 各自從 JA2 的腳位出去, 用 2 條杜邦線接起來才是一條完整的匯流排:
---     master 側 (M1 控制器、M2 記分橋、M3 PS 橋): SCL = JA2-19, SDA = JA2-21
---     slave 側  (0x42 遊戲引擎、0x43 記分板): SCL = JA2-23, SDA = JA2-24
+--     master 側 (M1 控制器、M2 記分橋、M3 PS 橋、M4 APB 橋): SCL = JA2-19, SDA = JA2-21
+--     slave 側  (0x42 遊戲引擎、0x43 記分板、0x44 LED): SCL = JA2-23, SDA = JA2-24
+--   APB: fm_top 的 apb_regs (PS 寫的 2 個暫存器) 從 led_go / led_d0 / led_d1 進來, 交給 M4 寫到 0x44;
+--     m4_stat 回給 apb_regs 的 STAT 暫存器, PS 讀得到送成功沒有
 --   每一側的裝置先在晶片裡 wired-AND (任一個拉低就拉低腳位), 讀回來的是腳位的實際電位
 --   Zynq PS 的硬體 I2C (master I2C0 + slave I2C1 0x50) 在 fm_top 接到 JA2-26 / 28, 要再用杜邦線接到 19 / 21;
 --     這裡完全看不到它, 只看得到匯流排上的電位 (所以 PS 不會經過內部迴路)
@@ -53,6 +55,11 @@ entity fm_core is
            de       : out STD_LOGIC;
            score_lo : out STD_LOGIC_VECTOR (7 downto 0);
            ps_val   : out STD_LOGIC_VECTOR (7 downto 0);                  -- M3 從 PS slave 0x50 讀到的值
+           led_go   : in  STD_LOGIC;                                      -- PS 剛經 APB 寫了 REG0 / REG1
+           led_d0   : in  STD_LOGIC_VECTOR (7 downto 0);
+           led_d1   : in  STD_LOGIC_VECTOR (7 downto 0);
+           m4_stat  : out STD_LOGIC_VECTOR (31 downto 0);                 -- 31..16 M4 成功次數, 1 上次 NACK, 0 忙
+           led44    : out STD_LOGIC_VECTOR (7 downto 0);                  -- LED slave 0x44 要點亮的 LED
            stat     : out STD_LOGIC_VECTOR (4 downto 0));          -- 4 警戒, 3 結束, 2 仲裁, 1 M2 NACK, 0 M1 NACK
 end fm_core;
 
@@ -98,6 +105,10 @@ architecture Behavioral of fm_core is
     signal m3_ok            : unsigned (15 downto 0);
     signal m3_nack          : STD_LOGIC;
     signal ps_v             : STD_LOGIC_VECTOR (7 downto 0);
+    signal m4_ok            : unsigned (15 downto 0);
+    signal m4_nack, m4_busy : STD_LOGIC;
+    signal l_sda_low        : STD_LOGIC;
+    signal l_val, l_mode    : STD_LOGIC_VECTOR (7 downto 0);
     signal remote_n         : unsigned (7 downto 0);
     signal lost_ev          : STD_LOGIC;
     signal lost_hold        : unsigned (4 downto 0);
@@ -149,6 +160,7 @@ architecture Behavioral of fm_core is
     signal clv              : u4_arr (0 to NCIRC - 1);
     signal con              : STD_LOGIC_VECTOR (NCIRC - 1 downto 0);
     signal spans            : span_arr (0 to NCIRC - 1);
+    signal gravity          : unsigned (3 downto 0);
     signal dyn              : STD_LOGIC_VECTOR (103 downto 0);
     signal dyn2             : STD_LOGIC_VECTOR (31 downto 0);
     signal rgb              : rgb_type;
@@ -270,9 +282,15 @@ begin
                    m2_nack  => m2_nack,
                    m3_nack  => m3_nack,
                    ps_val   => ps_v,
+                   led_go   => led_go,
+                   led_d0   => led_d0,
+                   led_d1   => led_d1,
+                   m4_ok    => m4_ok,
+                   m4_nack  => m4_nack,
+                   m4_busy  => m4_busy,
                    lost_ev  => lost_ev );
 
-    s_sda_low <= g_sda_low or b_sda_low;
+    s_sda_low <= g_sda_low or b_sda_low or l_sda_low;
 
     m_scl_in <= m_scl_i;
     m_sda_in <= m_sda_i and not (loop_on and s_sda_low);
@@ -311,11 +329,16 @@ begin
                    btn      => btn_seen,
                    remote_n => remote_n );
 
+    -- 重力 = M3 從 PS slave 0x50 讀回的值的低 4 bit: 讓「自己的 master 讀到的外部值」真的被遊戲用上, 不只顯示在 LED
+    --   0 代表預設 GRAV: 沒人打 # 時 PS 回 00, 遊戲和原本一樣; M3 讀失敗時 ps_v 留著上次的值, 重力也不變
+    gravity <= to_unsigned(GRAV, 4) when ps_v(3 downto 0) = "0000" else unsigned(ps_v(3 downto 0));
+
     phys: entity work.fm_phys
         generic map ( PRELOAD => PRELOAD )
         port map ( CLK      => CLK,
                    RST      => RST,
                    step     => step,
+                   gravity  => gravity,
                    snap     => frame_tick,
                    clear    => clear,
                    spawn    => spawn,
@@ -343,6 +366,19 @@ begin
                    status  => sb_status,
                    levels  => sb_levels,
                    upd     => sb_upd );
+
+    -- 閃爍約 1 Hz (frame 計數第 5 位: 32 個 frame 亮、32 個暗)
+    leds: entity work.fm_led_slave
+        generic map ( FILT => FILT, TOUT => TOUT )
+        port map ( CLK     => CLK,
+                   RST     => RST,
+                   scl_in  => s_scl_in,
+                   sda_in  => s_sda_in,
+                   sda_low => l_sda_low,
+                   blink   => fcnt(5),
+                   value   => l_val,
+                   mode    => l_mode,
+                   led     => led44 );
 
     sniff: entity work.i2c_sniffer
         generic map ( SDIV => QUARTER / 4, FILT => FILT )
@@ -419,9 +455,10 @@ begin
                    spans => spans );
 
     -- 畫面上的變數 (fm_draw 字串裡的小寫字母): a..e 分數, f..i M1 次數, j..m M2 次數,
-    --   n..q 仲裁輸幾次, r..u NACK 幾次, v 最高等級; 其他補 0
+    --   n..q 仲裁輸幾次, r..u NACK 幾次, v 最高等級, w 重力, x y = LED slave 0x44 收到的值, z = 它的模式
     dyn <= bcd & STD_LOGIC_VECTOR(m1_ok) & STD_LOGIC_VECTOR(m2_ok) &
-           STD_LOGIC_VECTOR(lost_cnt) & STD_LOGIC_VECTOR(nack_cnt) & sb_status(3 downto 0) & x"0000";
+           STD_LOGIC_VECTOR(lost_cnt) & STD_LOGIC_VECTOR(nack_cnt) & sb_status(3 downto 0) &
+           STD_LOGIC_VECTOR(gravity) & l_val & l_mode(3 downto 0);
     -- 第二組變數 (fm_draw 字串裡的符號 [ ] { } | ~ ^ `): [ ] = PS slave 回的值, { } | ~ = M3 成功次數,
     --   ^ ` = 遊戲 slave 收到幾個遠端指令
     dyn2 <= ps_v & STD_LOGIC_VECTOR(m3_ok) & STD_LOGIC_VECTOR(remote_n);
@@ -448,6 +485,7 @@ begin
                    best_lv   => sb_best,
                    bus_err   => bus_err,
                    ps_err    => m3_nack,
+                   apb_err   => m4_nack,
                    sw        => sw_s,
                    blink     => fcnt(4),
                    dyn       => dyn,
@@ -470,5 +508,6 @@ begin
     de       <= sync_d(0);
     score_lo <= STD_LOGIC_VECTOR(sb_score(7 downto 0));
     ps_val   <= ps_v;
+    m4_stat  <= STD_LOGIC_VECTOR(m4_ok) & x"000" & "00" & m4_nack & m4_busy;
     stat     <= warn & over & lost_on & m2_nack & m1_nack;
 end Behavioral;

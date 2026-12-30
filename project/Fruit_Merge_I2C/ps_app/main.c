@@ -8,12 +8,20 @@
  *                   和記分板 slave 0x43 (ID 0x1F = 5C)          -> 驗證 FPGA 的 slave
  *                   電腦鍵盤按鍵 -> 寫 0x42 的遠端指令暫存器 0x01 -> 水果真的會動
  *   I2C1 = slave 0x50:  收 FPGA 的 M3 每個 frame 寫來的 4 byte (分數高、低、狀態、等級),
- *                   M3 來讀時回 reply (老師在終端機打的值)      -> 驗證 FPGA 的 master
+ *                   M3 來讀時回 reply (終端機上打的值)      -> 驗證 FPGA 的 master
+ *                   FPGA 把 reply 的低 4 bit 當重力 (0 = 預設 6)  -> M3 讀到的值真的被遊戲用上
+ *
+ *   APB (路徑: PS -> 2 個暫存器 -> 自己的 I2C master -> slave -> LED):
+ *                   PS 寫 0x43C0_0000 / 0x43C0_0004 = 經 M_AXI_GP0 -> Xilinx AXI APB Bridge -> FPGA 自己寫的 APB slave
+ *                   的 REG0 / REG1; FPGA 的 M4 就把兩個值寫到 LED slave 0x44 -> 撥 SW5 + SW4 看 LED
+ *                   PS 再用 I2C0 讀 0x44 的暫存器, 確認值真的走 I2C 到了 slave
  *
  * 兩個控制器走 EMIO, 在 fm_top 併成同一組腳位 JA2-26 (SCL) / 28 (SDA), 再用杜邦線接到 JA2-19 / 21
  * 終端機: 板上 USB-UART (UART1), 115200 8N1
  *   ← / → 或 A / D   游標左右          空白鍵   放下          R   重新開始
- *   # 再打 2 位 hex (例如 #7E)   改 0x50 回給 FPGA 的值 (撥 SW5 看 LED)
+ *   # 再打 2 位 hex (例如 #7E)   改 0x50 回給 FPGA 的值 (撥 SW5 看 LED; 第 2 位 = 重力, #01 飄、#0F 重)
+ *   L 再打 2 位 hex (例如 L5A)   經 APB 寫 REG0 -> M4 -> 0x44 的 LED (撥 SW5 + SW4 看)
+ *   B                             切換 REG1 bit 0 (0x44 的 LED 閃爍)
  *
  * 為什麼直接寫暫存器、不用 Vitis 的 BSP 和 XIicPs 驅動:
  *   這台電腦的 Vitis 2026.1 缺 Zynq 的支援檔, 建不出 platform; 改用 Arm 官方的 arm-none-eabi-gcc 直接編
@@ -80,7 +88,16 @@ typedef uint32_t u32;
 #define IXR_COMP        0x001u
 #define IXR_ALL         0x2FFu
 
+/* ------------------------------------------------------------------ APB (FPGA 自己寫的 apb_regs) */
+#define APB             0x43C00000u     /* create_project.tcl 指定的位址 */
+#define A_REG0          0x00u           /* 讀寫: 0x44 暫存器 0 的值 (LED) */
+#define A_REG1          0x04u           /* 讀寫: 0x44 暫存器 1 的值 (bit 0 閃爍) */
+#define A_STAT          0x08u           /* 唯讀: 31..16 M4 成功次數, 1 上次 NACK, 0 忙 */
+#define A_ID            0x0Cu           /* 唯讀: 0x41504231 "APB1" */
+#define APB_ID          0x41504231u
+
 #define PS_SLAVE_ADDR   0x50u
+#define LED_ADDR        0x44u
 #define GAME_ADDR       0x42u
 #define SCORE_ADDR      0x43u
 #define REG_REMOTE      0x01u
@@ -140,9 +157,14 @@ static void uart_init(void)
     REG(UART + U_CR) = 0x117;                   /* 重置 TX / RX 路徑, 開 TX / RX, 不送 break */
 }
 
+static void slave_service(void);
+
+/* UART 的 FIFO 只有 64 byte, 一次印長一點就要等好幾 ms; 等的時候照樣服務 I2C1,
+ * 不然 M3 剛好來讀 0x50 時, I2C1 拉住 SCL 等資料會等到逾時, 整條匯流排跟著停 */
 static void putch(char c)
 {
     while (REG(UART + U_SR) & U_SR_TXFULL) {
+        slave_service();
     }
     REG(UART + U_FIFO) = (u8)c;
 }
@@ -206,11 +228,14 @@ static void slave_service(void)
     sr = REG(I2C1 + I_SR);
 
     if (sr & SR_RXRW) {
-        /* master 要讀: 控制器正拉住 SCL 等 FIFO 有資料 */
-        if (isr & IXR_DATA) {
+        /* master 要讀: 控制器正拉住 SCL 等 FIFO 有資料
+         * 等太久 (TO) 時控制器還是在等, DATA 不會再來一次: 照樣補上資料, 不能清 FIFO, 否則會永遠拉住 SCL */
+        if (isr & (IXR_DATA | IXR_TO)) {
             REG(I2C1 + I_DATA) = reply;
-            s_rd_cnt++;
+            if (isr & IXR_DATA) s_rd_cnt++;
+            if (isr & IXR_TO) s_err_cnt++;
         }
+        isr &= ~IXR_TO;
     } else {
         /* master 在寫: 把收到的拿出來; STOP (COMP) 才算一筆結束 */
         while (REG(I2C1 + I_SR) & SR_RXDV) {
@@ -362,11 +387,12 @@ static void print_lost(u32 n)
     }
 }
 
-/* 老師打 #xx 打到一半時 (hex_state != 0) 不印輪詢結果: 印出來的行會插在 # 和 hex 中間, 看起來像輸入被打斷
+/* #xx 打到一半時 (hex_state != 0) 不印輪詢結果: 印出來的行會插在 # 和 hex 中間, 看起來像輸入被打斷
  * 不印的那次不更新「上次印的內容」, 打完後下一次輪詢就會補印 */
 static int hex_state;   /* 0 = 平常, 1 = 等第 1 位, 2 = 等第 2 位 */
+static int hex_for_apb; /* 1 = 這次打的 hex 是 L (APB REG0), 0 = # (0x50 的回覆) */
 
-/* 每秒都讀 (PS 一直在驗證匯流排), 但只有結果和上次印的不一樣才印, 否則終端機洗版、老師沒辦法打字;
+/* 每秒都讀 (PS 一直在驗證匯流排), 但只有結果和上次印的不一樣才印, 否則終端機洗版、沒辦法打字;
  * 仲裁次數每次都不同, 不算在「有沒有變」裡; 每 HEARTBEAT 次照樣印一次, 證明 PS 還在讀 */
 #define HEARTBEAT       30u
 
@@ -429,6 +455,55 @@ static void remote(u8 cmd, const char *name)
     puts_("\n");
 }
 
+/* ------------------------------------------------------------------ APB -> M4 -> 0x44 */
+
+/* 寫 REG0 / REG1 (CPU 一個 store = AXI 寫 -> bridge 轉成一筆 APB 傳輸), 等 M4 送完, 再用 I2C0 讀回 0x44 */
+static void apb_send(u8 led, u8 mode)
+{
+    u32 stat, ok0, t0;
+    u8 back[2] = {0, 0};
+    u32 lost;
+    int st;
+
+    ok0 = REG(APB + A_STAT) >> 16;
+    REG(APB + A_REG0) = led;
+    REG(APB + A_REG1) = mode;
+    t0 = now();
+    do {
+        slave_service();
+        stat = REG(APB + A_STAT);
+    } while ((stat & 1u) && !elapsed(t0, TICKS_PER_SEC / 20));
+
+    puts_("[PS APB -> M4  ] W 0x43C00000 = ");
+    hex2(REG(APB + A_REG0));
+    puts_(", 0x43C00004 = ");
+    hex2(REG(APB + A_REG1));
+    puts_(" -> M4 W 0x44 [00][");
+    hex2(led);
+    puts_("][");
+    hex2(mode);
+    puts_("] ");
+    if (stat & 1u) puts_("STILL BUSY");
+    else if (stat & 2u) puts_("NO ACK from 0x44");
+    else {
+        puts_("OK (M4 sent ");
+        dec(((stat >> 16) - ok0) & 0xFFFFu);
+        puts_("x)");
+    }
+    puts_("\n");
+
+    st = iic_read_reg(LED_ADDR, 0x00, back, 2, &lost);
+    puts_("[PS I2C0 master] read back 0x44 [00..01] = ");
+    hex2(back[0]);
+    putch(' ');
+    hex2(back[1]);
+    putch(' ');
+    if (st == ST_OK) puts_(back[0] == led && back[1] == mode ? "MATCH - flip SW5 + SW4 to see the LEDs" : "MISMATCH");
+    else print_result(st);
+    print_lost(lost);
+    puts_("\n");
+}
+
 /* ------------------------------------------------------------------ 鍵盤 */
 
 static int hex_val(int c)
@@ -463,6 +538,11 @@ static void handle_key(int c)
             hex_hi = v;
             hex_state = 2;
             putch((char)c);
+        } else if (hex_for_apb) {
+            hex_state = 0;
+            putch((char)c);
+            puts_("\n");
+            apb_send((u8)(hex_hi * 16 + v), (u8)REG(APB + A_REG1));
         } else {
             reply = (u8)(hex_hi * 16 + v);
             hex_state = 0;
@@ -470,6 +550,10 @@ static void handle_key(int c)
             puts_("\n[PS I2C1 slave ] reply for 0x50 is now ");
             hex2(reply);
             puts_(" - flip SW5: the LEDs show what FPGA M3 read\n");
+            puts_("                 gravity = last digit ");
+            if (reply & 0x0F) hex2(reply & 0x0F);
+            else puts_("0 -> normal 06");
+            puts_(" (01 floats, 0F falls fast)\n");
         }
         return;
     }
@@ -481,7 +565,16 @@ static void handle_key(int c)
     case 'r': case 'R': remote(B_U, "RESTART"); break;
     case '#':
         hex_state = 1;
+        hex_for_apb = 0;
         puts_("new reply for 0x50: #");
+        break;
+    case 'l': case 'L':
+        hex_state = 1;
+        hex_for_apb = 1;
+        puts_("LED value via APB: L");
+        break;
+    case 'b': case 'B':
+        apb_send((u8)REG(APB + A_REG0), (u8)(REG(APB + A_REG1) ^ 1u));
         break;
     default: break;
     }
@@ -505,7 +598,18 @@ int main(void)
     puts_("\n==== LAB 8 Fruit_Merge_I2C : Zynq PS hardware I2C as the referee ====\n");
     puts_("PS I2C0 = master, PS I2C1 = slave 0x50, both on JA2-26 (SCL) / 28 (SDA)\n");
     puts_("Jumpers: 19-23, 21-24 (FPGA bus) and 26-19, 28-21 (PS joins the bus)\n");
-    puts_("Keys: <- -> or A D move, SPACE drop, R restart, #7E = new reply for 0x50\n\n");
+    puts_("Keys: <- -> or A D move, SPACE drop, R restart, #7E = new reply for 0x50\n");
+    puts_("      the last hex digit of the reply is the game's gravity: #01 floats, #0F falls fast, #00 normal\n");
+    puts_("      L5A = LED value via APB -> FPGA M4 -> I2C slave 0x44 (SW5 + SW4 up), B = blink on / off\n");
+    {
+        u32 id = REG(APB + A_ID);
+        puts_("APB bridge at 0x43C00000: ID = ");
+        hex2(id >> 24);
+        hex2(id >> 16);
+        hex2(id >> 8);
+        hex2(id);
+        puts_(id == APB_ID ? " OK\n\n" : " WRONG (old bitstream?)\n\n");
+    }
 
     t_poll = now() - TICKS_PER_SEC;
     t_sum  = now();

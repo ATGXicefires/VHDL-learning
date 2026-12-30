@@ -26,6 +26,7 @@
     <line x1="630" y1="93" x2="700" y2="93"/>
     <path d="M 735 70 C 735 40, 600 40, 590 70"/>
     <polyline points="725,116 725,150 440,150 440,116"/>
+    <polyline points="390,116 390,150 270,150 270,116"/>
     <line x1="775" y1="116" x2="775" y2="230"/>
     <polyline points="745,116 745,190 375,190 375,230"/>
     <line x1="700" y1="253" x2="630" y2="253"/>
@@ -42,6 +43,7 @@
     <text x="620" y="40">還有要寫的 byte</text>
     <text x="588" y="143">要讀：repeated START</text>
     <text x="783" y="176">剛送的是讀位址</text>
+    <text x="330" y="143" text-anchor="middle">別人先送 START</text>
     <text x="588" y="183">NACK / 寫完</text>
     <text x="640" y="246">8 bit</text>
     <text x="650" y="330">回 ACK（還要讀）</text>
